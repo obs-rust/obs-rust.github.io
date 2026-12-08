@@ -932,6 +932,7 @@ class PageContext:
     release_url: str
     release_date: str
     downloads: str
+    downloads_json: str
     feature_cards: str
     n_features: int
     n_fixed: int
@@ -991,14 +992,60 @@ class ToolGroup:
     tools: tuple[str, ...]
 
 
+# ---------------------------------------------------------------- download picker (/)
+OsKey = Literal["windows", "macos", "linux"]
+ArchKey = Literal["x64", "arm64"]
+PkgKind = Literal["installer", "portable", "dmg", "appimage", "deb", "flatpak"]
+
+
+class DownloadBuild(Ours):
+    """One verified release artifact in the interactive platform download picker."""
+
+    os: OsKey
+    arch: ArchKey
+    kind: PkgKind
+    label: str
+    short_label: str
+    filename: str = Field(pattern=r"^[A-Za-z0-9._-]+$")
+    url: str = Field(pattern=r"^https://github\.com/obs-rust/obs-studio/releases/download/")
+    size: str
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    run_label: Literal["Run", "Install"]
+    run_cmd: str | None
+    run_note: str
+    verify_cmd: str
+
+
+class DownloadChannelData(Ours):
+    """One release channel (stable or beta) inlined for the platform download picker."""
+
+    id: Literal["stable", "beta"]
+    name: str
+    version: str
+    tag: str
+    date: str
+    release_url: str = Field(pattern=r"^https://github\.com/obs-rust/obs-studio/releases/")
+    builds: list[DownloadBuild]
+
+
+class DownloadsInline(Ours):
+    """Inlined into / as <script type="application/json" id="dl-data"> for platform auto-selection."""
+
+    channels: list[DownloadChannelData]
+
+
 @dataclass(frozen=True, slots=True)
 class DownloadOption:
     suffix: str
     label: str
+    arch: ArchKey
+    kind: PkgKind
+    short_label: str
 
 
 @dataclass(frozen=True, slots=True)
 class DownloadGroup:
     os_name: str
+    os_key: OsKey
     arch: str
     options: tuple[DownloadOption, ...]

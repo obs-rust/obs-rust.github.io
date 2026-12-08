@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "endorsements": [
+    {
+      "id": "techfren-6XVuX1Z6ejM",
+      "featured": true,
+      "creator": "Tech Friend AJ",
+      "handle": "@techfren",
+      "github_handle": "aj47",
+      "platform": "YouTube Shorts",
+      "source_url": "https://www.youtube.com/shorts/6XVuX1Z6ejM",
+      "published": "2026-12-07",
+      "duration": "1:07",
+      "aspect": "9:16",
+      "monitor_title": "Why OBS Rust",
+      "lower_label": "3 PRs merged",
+      "quote": "OBS Studio kept crashing on me while I was streaming. I fixed my crash issue in a couple of pull requests — it opens in under 1 second.",
+      "video": {
+        "file": "techfren-6XVuX1Z6ejM.mp4",
+        "size": 9584240,
+        "sha256": "bb8c02be68791a7cf6c61174cc38b907cb39cafae86937ef31fe68f692814a10"
+      },
+      "poster": {
+        "file": "techfren-6XVuX1Z6ejM.webp",
+        "size": 57362,
+        "sha256": "728dcf896f1f01ac61a8136c0af8e067245a70f07115bdf1e9d115a81b7d3192"
+      },
+      "captions": {
+        "file": "techfren-6XVuX1Z6ejM.vtt",
+        "size": 1712,
+        "sha256": "29d3cfb221335d6fed38e3edabec02de255abf8fcb8caa1381e469f8bbd7e921"
+      },
+      "receipts": [
+        {
+          "label": "PR #6156",
+          "url": "https://github.com/obs-rust/obs-studio/pull/6156",
+          "title": "frontend: fix two macOS first-run config import bugs"
+        },
+        {
+          "label": "PR #6159",
+          "url": "https://github.com/obs-rust/obs-studio/pull/6159",
+          "title": "obs-outputs: never detach the RTMP connect thread"
+        },
+        {
+          "label": "PR #6160",
+          "url": "https://github.com/obs-rust/obs-studio/pull/6160",
+          "title": "obs-outputs: report the server's reason when it rejects the stream"
+        }
+      ],
+      "highlights": [
+        {
+          "heading": "0.87s launch",
+          "detail": "Opens in under 1 second"
+        },
+        {
+          "heading": "GPU status light",
+          "detail": "Warns on CPU fallback"
+        },
+        {
+          "heading": "Same-day PRs",
+          "detail": "AI-assisted fixes welcome"
+        },
+        {
+          "heading": "Built-in MCP",
+          "detail": "{n_tools} typed agent tools"
+        }
+      ]
+    }
+  ]
+}

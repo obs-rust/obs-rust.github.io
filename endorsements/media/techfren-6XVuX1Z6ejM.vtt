@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+OBS Studio kept crashing on me while I was streaming.
+
+00:00:03.000 --> 00:00:08.500
+So I've left it to try out this project, OBS Rust, a fork of OBS rewritten in Rust.
+
+00:00:08.500 --> 00:00:11.300
+And the story of why it exists is kind of interesting.
+
+00:00:11.300 --> 00:00:16.300
+In September, a developer named Zach sent OBS a fix for a bug that he could reproduce.
+
+00:00:16.300 --> 00:00:22.100
+A maintainer reviewed it and said the first part was correct, and another asked him to confirm a human wrote it
+
+00:00:22.100 --> 00:00:27.300
+because in their contributing guidelines they say they don't accept AI agent contributions.
+
+00:00:27.300 --> 00:00:31.200
+On October 8th, they closed the PR saying it was AI generated.
+
+00:00:31.200 --> 00:00:35.800
+And 4 hours later, OBS Rust was on GitHub — it's agent friendly, and I got on board.
+
+00:00:35.800 --> 00:00:39.600
+I fixed my crash issue in a couple of pull requests and sent it to the maintainer.
+
+00:00:39.600 --> 00:00:44.200
+There's also a lot of other great benefits of OBS Rust. It opens in under 1 second.
+
+00:00:44.200 --> 00:00:48.200
+The original OBS can sometimes fall back to using the CPU without letting you know.
+
+00:00:48.200 --> 00:00:53.000
+OBS Rust has a light in the status bar so you can see when it's using the CPU and it tells you why.
+
+00:00:53.000 --> 00:00:57.000
+There's so many other fixes, and also it's agent friendly, shipping with an MCP.
+
+00:00:57.000 --> 00:01:02.000
+I understand saying no to AI code and keeping a bar of quality,
+
+00:01:02.000 --> 00:01:06.800
+but we should be making software factories that maintain that quality for us, otherwise we'll be left behind.

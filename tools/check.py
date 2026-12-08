@@ -19,8 +19,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from models import (CorpusFile, DisclosureArchives, Manifest, McpSchemaFile, PublishedFile, ReplayInline,  # noqa: E402
-                    WsProtocol)
+from models import (CorpusFile, DisclosureArchives, EndorsementsFile, Manifest, McpSchemaFile, PublishedFile,  # noqa: E402
+                    ReplayInline, WsProtocol)
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED = ["index.html", "404.html", "websocket/index.html", "examples/index.html", "ai/index.html",
@@ -64,8 +64,12 @@ class Refs(HTMLParser):
             self._skip += 1
             if tag == "script" and src:
                 self.loads.append(src)
-        if tag in ("img", "iframe", "source", "video", "audio") and src:
+        if tag in ("img", "iframe", "source", "video", "audio", "track") and src:
             self.loads.append(src)
+        if tag == "video" and (poster := attr(attrs, "poster")):
+            self.loads.append(poster)
+            if poster.startswith("/"):
+                self.links.append(poster)
         if tag == "link" and href and set(attr(attrs, "rel").split()) & LOAD_RELS:
             self.loads.append(href)
         if tag == "a" and href:
@@ -234,6 +238,7 @@ def main() -> int:
     errs.extend(check_object_first(site))
     errs.extend(check_replay(site))
     errs.extend(check_security(site))
+    errs.extend(check_endorsements(site))
 
     # agent router and manifest (DESIGN.md P0 #2)
     llms_text = (site / "llms.txt").read_text()
@@ -489,6 +494,38 @@ def check_security(site: Path) -> list[str]:
             errs.append(f"security: {rel} holds something that reads like a password")
     if SECRET_TEXT.search((ROOT / "security/archives.json").read_text()):
         errs.append("security: security/archives.json holds something that reads like a password")
+    return errs
+
+
+def check_endorsements(site: Path) -> list[str]:
+    """Hero endorsements: every self-hosted media file matches endorsements/endorsements.json by size and
+    SHA-256, no stray files ship under /endorsements/media/, and the featured endorsement is rendered on /."""
+    errs: list[str] = []
+    manifest = ROOT / "endorsements/endorsements.json"
+    if not manifest.is_file():
+        return ["endorsements: endorsements/endorsements.json is missing"]
+    data = EndorsementsFile.model_validate_json(manifest.read_bytes())
+    media = [m for item in data.endorsements for m in (item.video, item.poster, item.captions)]
+    out_dir = site / "endorsements/media"
+    shipped = {p.name for p in out_dir.iterdir() if p.is_file()} if out_dir.is_dir() else set[str]()
+    if stray := sorted(shipped - {m.file for m in media}):
+        errs.append(f"endorsements: stray files in /endorsements/media/: {stray}")
+    for m in media:
+        f = out_dir / m.file
+        body = f.read_bytes() if f.is_file() else b""
+        if len(body) != m.size or hashlib.sha256(body).hexdigest() != m.sha256:
+            errs.append(f"endorsements: /endorsements/media/{m.file} is missing or differs from endorsements.json")
+    home = (site / "index.html").read_text() if (site / "index.html").is_file() else ""
+    featured = [item for item in data.endorsements if item.featured]
+    if len(featured) != 1:
+        errs.append(f"endorsements: want 1 featured endorsement, found {len(featured)}")
+    else:
+        item = featured[0]
+        for m in (item.video, item.poster, item.captions):
+            if f"/endorsements/media/{m.file}" not in home:
+                errs.append(f"endorsements: / does not reference /endorsements/media/{m.file}")
+        if item.source_url not in home:
+            errs.append(f"endorsements: / does not link source {item.source_url}")
     return errs
 
 

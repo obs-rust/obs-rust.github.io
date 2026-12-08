@@ -40,6 +40,7 @@ from pydantic import JsonValue
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import corpus as corpusmod  # noqa: E402
+import endorsements as endorsementsmod  # noqa: E402
 import mcp as mcpmod
 import security as securitymod  # noqa: E402
 import sitedocs  # noqa: E402
@@ -60,6 +61,7 @@ from models import (  # noqa: E402
     Conversion,
     CorpusFile,
     DisclosureArchives,
+    EndorsementsFile,
     GhAdvisories,
     Doc,
     Feature,
@@ -1049,8 +1051,11 @@ def main() -> None:
     security = securitymod.build(
         DisclosureArchives.model_validate_json((ROOT / "security" / "archives.json").read_bytes()), advisories,
         (obs / "SECURITY.md").read_text(), ROOT, out, obs_sha, site_sha or "main", now)
+    endorsement = endorsementsmod.build(
+        EndorsementsFile.model_validate_json((ROOT / "endorsements" / "endorsements.json").read_bytes()),
+        ROOT, out, len(surface.tools))
     ctx = PageContext(
-        stats=stats, security=security, mcp=mstats, hero=hero_img, gpu=gpu_img,
+        stats=stats, security=security, endorsement=endorsement, mcp=mstats, hero=hero_img, gpu=gpu_img,
         release_tag=esc(rel.tag_name) if rel else "—",
         release_name=esc(rel.name or rel.tag_name) if rel else "releases",
         release_url=esc(rel.html_url) if rel else f"https://github.com/{REPO}/releases",

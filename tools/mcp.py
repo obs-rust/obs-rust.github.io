@@ -68,7 +68,8 @@ GROUPS: tuple[ToolGroup, ...] = (
               ("record_start", "record_stop", "record_status", "stream_start", "stream_stop", "stream_status",
                "vcam_start", "vcam_stop", "vcam_status", "vmic_status")),
     ToolGroup("media", "Media", "Media sources.", ("media_status", "media_restart")),
-    ToolGroup("measure", "Measure", "Performance counters.", ("stats_get", "stats_reset")),
+    ToolGroup("measure", "Measure", "Performance counters and profiler.",
+              ("stats_get", "stats_reset", "profiler_start", "profiler_stop", "profiler_status", "profiler_results")),
     ToolGroup("wait", "Wait", "Block until a typed condition holds, without sleeping.", ("wait_for",)),
 )
 

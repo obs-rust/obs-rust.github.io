@@ -196,6 +196,58 @@ class PublishedFile(Ours):
     published: list[PublishedRef]
 
 
+# ---------------------------------------------------------------- endorsements (hero)
+class EndorsementReceipt(Ours):
+    """One verifiable link (PR, commit or doc) cited beside a hero endorsement."""
+
+    label: str
+    url: str = Field(pattern=r"^https://")
+    title: str
+
+
+class EndorsementHighlight(Ours):
+    """One concise takeaway card shown under the app monitor beside an endorsement."""
+
+    heading: str
+    detail: str
+
+
+class EndorsementMedia(Ours):
+    """One self-hosted media file under endorsements/media/, verified by byte size and SHA-256."""
+
+    file: str = Field(pattern=r"^[a-zA-Z0-9._-]+\.(?:mp4|webp|vtt)$")
+    size: int = Field(gt=0)
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class EndorsementItem(Ours):
+    """One self-hosted video endorsement (endorsements/endorsements.json)."""
+
+    id: str = Field(pattern=r"^[a-zA-Z0-9-]+$")
+    featured: bool = False
+    creator: str
+    handle: str
+    github_handle: str
+    platform: str
+    source_url: str = Field(pattern=r"^https://")
+    published: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    duration: str = Field(pattern=r"^\d+:\d{2}$")
+    aspect: Literal["9:16", "16:9"]
+    monitor_title: str
+    lower_label: str
+    quote: str
+    video: EndorsementMedia
+    poster: EndorsementMedia
+    captions: EndorsementMedia
+    receipts: list[EndorsementReceipt]
+    highlights: list[EndorsementHighlight]
+
+
+class EndorsementsFile(Ours):
+    schema_version: Literal[1]
+    endorsements: list[EndorsementItem]
+
+
 # ---------------------------------------------------------------- leaderboard conversion.json
 class ConvPercent(Theirs):
     percent: float
@@ -857,11 +909,21 @@ class SecurityPage:
 
 
 @dataclass(frozen=True, slots=True)
+class HeroEndorsement:
+    """Rendered hero endorsement fragments from endorsements/endorsements.json (tools/endorsements.py)."""
+
+    endorsement_quote: str
+    endorsement_video: str
+    endorsement_highlights: str
+
+
+@dataclass(frozen=True, slots=True)
 class PageContext:
     """Every {{placeholder}} a page template may use. Nested stats are flattened by as_mapping()."""
 
     stats: RepoStats
     security: SecurityPage
+    endorsement: HeroEndorsement
     mcp: McpStats
     hero: HeroImage
     gpu: LedgerPicture

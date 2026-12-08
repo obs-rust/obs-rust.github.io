@@ -35,6 +35,7 @@ import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from pydantic import JsonValue
 
@@ -53,8 +54,11 @@ from models import (  # noqa: E402
     HeroImage,
     LedgerPicture,
     SocialCard,
+    DownloadBuild,
+    DownloadChannelData,
     DownloadGroup,
     DownloadOption,
+    DownloadsInline,
     GhAsset,
     GhCommitRef,
     Chunk,
@@ -160,14 +164,18 @@ def human_size(n: int) -> str:
 
 
 DL_GROUPS: tuple[DownloadGroup, ...] = (
-    DownloadGroup("Windows", "x64 · arm64", (
-        DownloadOption("-windows-x64.msi", "Installer · x64"), DownloadOption("-windows-arm64.msi", "Installer · arm64"),
-        DownloadOption("-windows-x64.zip", "Portable · x64"), DownloadOption("-windows-arm64.zip", "Portable · arm64"))),
-    DownloadGroup("macOS", "Apple silicon · Intel", (
-        DownloadOption("-macos-arm64.dmg", "Apple silicon"), DownloadOption("-macos-x86_64.dmg", "Intel"))),
-    DownloadGroup("Linux", "x86_64", (
-        DownloadOption(".AppImage", "AppImage · any distro"),
-        DownloadOption("-ubuntu-26.04-x86_64.deb", ".deb · Ubuntu 26.04"), DownloadOption(".flatpak", "Flatpak bundle"))),
+    DownloadGroup("Windows", "windows", "x64 · arm64", (
+        DownloadOption("-windows-x64.msi", "Installer · x64", "x64", "installer", "Installer x64"),
+        DownloadOption("-windows-arm64.msi", "Installer · arm64", "arm64", "installer", "Installer arm64"),
+        DownloadOption("-windows-x64.zip", "Portable · x64", "x64", "portable", "Portable x64"),
+        DownloadOption("-windows-arm64.zip", "Portable · arm64", "arm64", "portable", "Portable arm64"))),
+    DownloadGroup("macOS", "macos", "Apple silicon · Intel", (
+        DownloadOption("-macos-arm64.dmg", "Apple silicon", "arm64", "dmg", "Apple Silicon"),
+        DownloadOption("-macos-x86_64.dmg", "Intel", "x64", "dmg", "Intel"))),
+    DownloadGroup("Linux", "linux", "x86_64", (
+        DownloadOption(".AppImage", "AppImage · any distro", "x64", "appimage", "AppImage"),
+        DownloadOption("-ubuntu-26.04-x86_64.deb", ".deb · Ubuntu 26.04", "x64", "deb", "Ubuntu .deb"),
+        DownloadOption(".flatpak", "Flatpak bundle", "x64", "flatpak", "Flatpak"))),
 )
 
 
@@ -324,28 +332,201 @@ def channel_assets(ch: Channel, group: DownloadGroup) -> list[tuple[DownloadOpti
 
 VERIFY = {"Windows": "Get-FileHash <file>", "macOS": "shasum -a 256 <file>", "Linux": "sha256sum <file>"}
 
+OS_ICONS: dict[str, str] = {
+    "windows": (
+        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
+        '<path fill="currentColor" d="M2.5 4.2 11 3v8.4H2.5zm9.8-1.4L21.5 1.5v9.9h-9.2z'
+        'M2.5 12.6H11V21l-8.5-1.2zm9.8 0h9.2v9.9l-9.2-1.3z"/></svg>'
+    ),
+    "macos": (
+        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
+        '<path fill="currentColor" d="M16.2 1.5c.2 2.2-1.6 4.4-3.7 4.2-.2-2 1.5-4.1 3.7-4.2z'
+        'm3.5 15.8c-.7 1.6-1.6 3.1-2.8 4.4-.9.9-1.9 1.3-3 1.3-1 0-1.6-.6-2.8-.6s-1.9.6-2.9.6'
+        'c-1.1 0-2-.5-2.9-1.4-2.1-2.2-3.5-5.7-3.4-9.1.1-3.4 2.2-5.9 5.2-5.9 1.3 0 2.4.7 3.3.7'
+        '.8 0 2.1-.8 3.6-.7 1.2.1 2.9.5 4 2.1-3.3 1.9-2.8 6.4.7 7.6-.4.8-.6 1-1 1z"/></svg>'
+    ),
+    "linux": (
+        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
+        '<path fill="currentColor" fill-rule="evenodd" d="'
+        'M12 2C9.2 2 7.8 4.1 7.8 7.1c0 1.4-.3 2.5-1.2 4.1-.9 1.6-1.9 3.4-1.9 5.2 0 1.7 1.1 3 2.7 3.4'
+        '.5.8 1.5 1.2 2.7 1.2h3.8c1.2 0 2.2-.4 2.7-1.2 1.6-.4 2.7-1.7 2.7-3.4 0-1.8-1-3.6-1.9-5.2'
+        '-.9-1.6-1.2-2.7-1.2-4.1C16.2 4.1 14.8 2 12 2Z'
+        'M12 10.2c2.1 0 3.5 2.1 3.5 4.8 0 2.4-1.4 4-3.5 4s-3.5-1.6-3.5-4c0-2.7 1.4-4.8 3.5-4.8Z'
+        'M10.4 5.6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z'
+        'M13.6 5.6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z'
+        'M10.6 8h2.8L12 9.5Z"/></svg>'
+    ),
+}
+
+DL_ARROW_SVG = (
+    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">'
+    '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" '
+    'stroke-linejoin="round" d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5M5 20h14"/></svg>'
+)
+
+
+def build_instructions(opt: DownloadOption, asset: GhAsset) -> tuple[Literal["Run", "Install"], str | None, str, str]:
+    """Truthful run/install step and verify command for a release package, aligned with README.md."""
+    fn = asset.name
+    match opt.kind:
+        case "installer":
+            return (
+                "Install",
+                None,
+                "Run the .msi installer. Lets you pick the folder, adds a Start menu entry, and keeps upstream OBS untouched.",
+                f"Get-FileHash {fn}",
+            )
+        case "portable":
+            return (
+                "Run",
+                None,
+                r"Unpack the .zip and start bin\64bit\obs64.exe. If SmartScreen warns on first start, choose More info → Run anyway.",
+                f"Get-FileHash {fn}",
+            )
+        case "dmg":
+            return (
+                "Install",
+                None,
+                "Open the .dmg, drag OBS-Studio-Rust.app to Applications, and start it. Copies your upstream OBS settings on first launch.",
+                f"shasum -a 256 {fn}",
+            )
+        case "appimage":
+            return (
+                "Run",
+                f"chmod +x {fn} && ./{fn}",
+                "Runs directly on AlmaLinux 8+, Ubuntu 22.04/24.04, Arch and NixOS. Keeps its own config beside upstream OBS.",
+                f"sha256sum {fn}",
+            )
+        case "deb":
+            return (
+                "Install",
+                f"sudo apt install ./{fn}",
+                "Targets Ubuntu 26.04 x86_64. Installs the GUI as obs-studio-rust-gui beside upstream OBS.",
+                f"sha256sum {fn}",
+            )
+        case "flatpak":
+            return (
+                "Install",
+                f"flatpak install --user ./{fn} && flatpak run io.github.obs_rust.OBSStudioRust",
+                "Installs as io.github.obs_rust.OBSStudioRust beside upstream Flatpak. Pulls the Freedesktop runtime from Flathub.",
+                f"sha256sum {fn}",
+            )
+
+
+def downloads_inline(chans: list[Channel]) -> str:
+    """Serialize all verified release packages into JSON for client-side platform auto-selection."""
+    data: list[DownloadChannelData] = []
+    for ch in chans:
+        cid: Literal["stable", "beta"] = "stable" if ch.name == "Stable" else "beta"
+        builds: list[DownloadBuild] = []
+        for group in DL_GROUPS:
+            for opt, asset, digest in channel_assets(ch, group):
+                run_label, run_cmd, run_note, verify_cmd = build_instructions(opt, asset)
+                builds.append(DownloadBuild(
+                    os=group.os_key, arch=opt.arch, kind=opt.kind, label=opt.label,
+                    short_label=opt.short_label, filename=asset.name, url=asset.browser_download_url,
+                    size=human_size(asset.size), sha256=digest, run_label=run_label,
+                    run_cmd=run_cmd, run_note=run_note, verify_cmd=verify_cmd,
+                ))
+        data.append(DownloadChannelData(
+            id=cid, name=ch.name, version=ch.rel.tag_name.removeprefix("obs-studio-rust-"),
+            tag=ch.rel.tag_name, date=(ch.rel.published_at or "")[:10],
+            release_url=ch.rel.html_url, builds=builds,
+        ))
+    text = json.dumps(DownloadsInline(channels=data).model_dump(mode="json"),
+                      ensure_ascii=False, separators=(",", ":"))
+    return text.replace("<", "\\u003c")
+
+
+def render_download_bay(ch: Channel) -> str:
+    """Render the interactive clud.bot-style platform picker shell for one channel (hidden with JS off)."""
+    cid = ch.name.lower()
+    date = (ch.rel.published_at or "")[:10]
+    ver = ch.rel.tag_name.removeprefix("obs-studio-rust-")
+    badge_cls = "tag cu" if cid == "stable" else "tag haz"
+    tabs = "".join(
+        f'<button type="button" class="os-tab" data-pick-os="{g.os_key}" aria-pressed="false">'
+        f'{OS_ICONS[g.os_key]}<span>{g.os_name}</span><i class="os-you" aria-hidden="true" hidden></i></button>'
+        for g in DL_GROUPS
+    )
+    return (
+        f'<div class="plate dl-bay" data-dl-bay="{cid}" hidden>'
+        f'<div class="dl-bay-bar">'
+        f'<span class="dl-detect" aria-live="polite"><i class="dl-dot" aria-hidden="true"></i>'
+        f'<span data-detect-text>Detecting your system…</span></span>'
+        f'<span class="dl-ver"><span class="{badge_cls}">{esc(ch.name)}</span>'
+        f'<span>{esc(ver)} · {esc(date)}</span></span>'
+        f'</div>'
+        f'<div class="os-tabs" role="group" aria-label="Operating system">{tabs}</div>'
+        f'<div class="dl-bay-body">'
+        f'<div class="pkg-head"><span class="label">Package &amp; architecture</span>'
+        f'<span class="pkg-file" data-pkg-file></span></div>'
+        f'<div class="pkg-row" role="group" aria-label="Package format" data-pkg-row></div>'
+        f'<p class="dl-compat" data-compat role="status" hidden></p>'
+        f'<a class="dl-cta{" is-beta" if cid == "beta" else ""}" data-dl-cta href="{esc(ch.rel.html_url)}">'
+        f'<span class="dl-cta-ico" data-cta-ico aria-hidden="true">{OS_ICONS["windows"]}</span>'
+        f'<span class="dl-cta-copy">'
+        f'<span class="dl-cta-title" data-cta-title>Download {esc(ver)}</span>'
+        f'<span class="dl-cta-meta" data-cta-meta>Select a platform above</span>'
+        f'</span>'
+        f'<span class="dl-cta-arr" aria-hidden="true">{DL_ARROW_SVG}</span>'
+        f'</a>'
+        f'<p class="dl-status" data-dl-status role="status" aria-live="polite"></p>'
+        f'<div class="dl-dock">'
+        f'<div class="dl-dock-row">'
+        f'<span class="dl-dock-k" data-run-label>Run</span>'
+        f'<div class="dl-dock-v">'
+        f'<div class="dl-cmd-row" data-cmd-row hidden>'
+        f'<span class="dl-prompt" aria-hidden="true">$</span>'
+        f'<code data-run-cmd></code>'
+        f'<button type="button" class="dl-copy" data-copy-cmd aria-label="Copy command">Copy</button>'
+        f'</div>'
+        f'<p class="dl-note" data-run-note></p>'
+        f'</div></div>'
+        f'<div class="dl-dock-row">'
+        f'<span class="dl-dock-k cu">SHA-256</span>'
+        f'<div class="dl-dock-v">'
+        f'<div class="dl-sha-row">'
+        f'<code class="dl-sha" data-sha></code>'
+        f'<button type="button" class="dl-copy" data-copy-sha aria-label="Copy SHA-256">Copy</button>'
+        f'</div>'
+        f'<p class="dl-verify-line">Verify: <code data-verify-cmd></code></p>'
+        f'</div></div>'
+        f'</div>'
+        f'</div></div>'
+    )
+
 
 def render_downloads(chans: list[Channel]) -> str:
     out: list[str] = []
     for ch in chans:
         cards: list[str] = []
+        n_files = 0
         for group in DL_GROUPS:
+            group_items = channel_assets(ch, group)
+            n_files += len(group_items)
             items = "".join(
                 f'<li><a href="{esc(asset.browser_download_url)}">{esc(opt.label)}'
                 f'<span>{human_size(asset.size)}</span></a>'
                 f'<code class="sha" title="SHA-256 of {esc(asset.name)}">{digest}</code></li>'
-                for opt, asset, digest in channel_assets(ch, group))
-            cards.append(f'<div class="plate card" data-os="{group.os_name.lower()}"><span class="tag">{esc(group.arch)}</span>'
+                for opt, asset, digest in group_items)
+            cards.append(f'<div class="plate card" data-os="{group.os_key}"><span class="tag">{esc(group.arch)}</span>'
                          f'<div class="os">{group.os_name}</div><ul>{items}</ul>'
                          f'<p class="verify">Verify: <code>{esc(VERIFY[group.os_name])}</code> must equal the SHA-256.</p></div>')
         date = (ch.rel.published_at or "")[:10]
         title = (f'<b>{ch.name}</b> <a href="{esc(ch.rel.html_url)}">{esc(ch.rel.name or ch.rel.tag_name)}</a> '
                  f'<span>{date}</span>')
-        body = f'<p class="muted">{esc(ch.note)}</p><div class="grid g3 dl">{"".join(cards)}</div>'
+        cid = ch.name.lower()
+        bay = render_download_bay(ch)
+        toggle = (f'<button type="button" class="dl-all-toggle" data-all-toggle="{cid}" aria-expanded="false" hidden>'
+                  f'<span class="twisty" aria-hidden="true">▸</span> '
+                  f'All {n_files} {esc(ch.name)} packages &amp; SHA-256 checksums</button>')
+        body = (f'<p class="muted">{esc(ch.note)}</p>{bay}{toggle}'
+                f'<div class="grid g3 dl" data-all-grid="{cid}">{"".join(cards)}</div>')
         if ch.name == "Stable":
-            out.append(f'<div class="chan" id="{ch.name.lower()}"><h3>{title}</h3>{body}</div>')
+            out.append(f'<div class="chan" id="{cid}"><h3>{title}</h3>{body}</div>')
         else:  # only the stable files stay open; the others are one click away and present with JS off
-            out.append(f'<details class="chan" id="{ch.name.lower()}"><summary><h3>{title}</h3></summary>{body}</details>')
+            out.append(f'<details class="chan" id="{cid}"><summary><h3>{title}</h3></summary>{body}</details>')
     return "".join(out)
 
 
@@ -1061,6 +1242,7 @@ def main() -> None:
         release_url=esc(rel.html_url) if rel else f"https://github.com/{REPO}/releases",
         release_date=(rel.published_at or "")[:10] if rel else "",
         downloads=render_downloads(chans),
+        downloads_json=downloads_inline(chans),
         cta_version=esc(chans[0].rel.tag_name.removeprefix("obs-studio-rust-")),
         release_line=" · ".join(f'{c.name}: <a href="{esc(c.rel.html_url)}">{esc(c.rel.name or c.rel.tag_name)}</a>'
                                 for c in chans),

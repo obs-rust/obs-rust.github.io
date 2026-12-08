@@ -9,8 +9,21 @@
 .hero .wrap{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.32fr);gap:var(--s-4);align-items:start}
 .hero h1 .row{display:block}
 .hero h1 .out{color:#5d646a}
-.hero .actions{margin-top:0}
+.hero .actions{margin-top:0;flex-direction:column;align-items:stretch;gap:10px}
 .hero .lede{margin-bottom:var(--s-3)}
+.btn.primary.hero-dl{display:flex;width:100%;align-items:center;gap:12px;padding:11px 16px;text-transform:none;letter-spacing:0;border-color:#ffc091;background:linear-gradient(180deg,#ffa05c,var(--rust) 52%,#d85712);color:#120700;box-shadow:inset 0 0 0 2px #120700,inset 0 0 0 3px rgba(255,216,184,.58),0 14px 36px -10px rgba(232,99,26,.74)}
+.btn.primary.hero-dl:hover{color:#120700;border-color:#ffd9ba;box-shadow:inset 0 0 0 2px #120700,inset 0 0 0 3px rgba(255,232,212,.82),0 18px 44px -10px rgba(255,138,61,.9);transform:translateY(-1px)}
+.hero-dl-ico{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:var(--r-ctl);background:#120700;border:1px solid rgba(255,192,145,.38);color:var(--rust-hi)}
+.hero-dl-copy{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}
+.hero-dl-title{font:700 var(--t-15)/1.15 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:#120700}
+.hero-dl-sub{font:600 var(--t-12)/1.2 var(--mono);color:#120700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-dl-arr{width:28px;height:28px;flex:none;margin-left:auto;display:grid;place-items:center;border-radius:var(--r-ctl);background:rgba(18,7,0,.18);border:1px solid rgba(18,7,0,.28);font:700 var(--t-15)/1 var(--mono);color:#120700}
+.hero-dl:hover .hero-dl-arr{transform:translateY(1px)}
+.hero-sub-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.hero-gh{padding:7px 12px;font-size:var(--t-12);white-space:nowrap}
+.hero-dl-alt{margin:0;font:600 var(--t-12) var(--mono);color:var(--dim)}
+.hero-dl-alt a{color:var(--cu-hi);display:inline-flex;align-items:center;min-height:24px}
+.hero-dl-alt a:hover{color:#9ae8d0}
 .hero .rel{margin-top:var(--s-3);font:500 var(--t-13) var(--mono);color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .dot{width:8px;height:8px;border-radius:var(--r-light);background:var(--cu-hi);box-shadow:0 0 10px var(--cu-hi);display:inline-block}
 .hero-quote{margin-top:var(--s-2);padding:12px 14px;border-left:3px solid var(--rust)}
@@ -78,7 +91,7 @@
 .mon figcaption{margin-top:8px}
 
 /* downloads */
-.chan{margin-top:var(--s-4)}
+.chan{margin-top:var(--s-3)}
 .chan h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;font:600 var(--t-17) var(--mono)}
 .chan h3 b{font:800 var(--t-30) var(--stencil);text-transform:uppercase;color:var(--rust)}
 .chan h3 span{font-size:var(--t-13);color:var(--dim)}
@@ -89,6 +102,99 @@ details.chan[open]>summary::before,.older[open]>summary::before{transform:rotate
 details.chan>summary:hover h3 b{color:var(--rust-hi)}
 .older{margin-top:var(--s-3)}
 .older>summary{font:600 var(--t-13) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
+
+/* platform download bay (clud.bot-inspired auto-selected picker in obs-rust hardware finish) */
+.dl-bay{margin-top:var(--s-2);overflow:hidden;border-color:var(--edge2)}
+.dl-bay[hidden]{display:none}
+.dl-bay-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px var(--s-3);background:#121416;border-bottom:1px solid var(--edge);font:600 var(--t-12) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
+.dl-detect{display:inline-flex;align-items:center;gap:8px;color:var(--fg)}
+.dl-dot{width:8px;height:8px;border-radius:var(--r-light);background:var(--dim);flex:none}
+.dl-dot.ok{background:var(--cu-hi);box-shadow:0 0 8px var(--cu-hi)}
+.dl-ver{display:inline-flex;align-items:center;gap:8px;color:var(--fg2)}
+.os-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#15181b;border-bottom:1px solid var(--edge)}
+.os-tab{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px;border:0;border-right:1px solid var(--edge);border-radius:0;background:transparent;color:var(--dim);font:700 var(--t-13) var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.os-tab:last-child{border-right:0}
+.os-tab:focus-visible{outline-offset:-2px;z-index:1}
+.os-tab svg{width:18px;height:18px;flex:none}
+.os-tab:hover{color:var(--fg);background:rgba(255,255,255,.03)}
+.os-tab[aria-pressed="true"]{color:var(--fg);background:linear-gradient(180deg,rgba(232,99,26,.14),rgba(232,99,26,.04));box-shadow:inset 0 -2px 0 var(--rust)}
+.os-tab[aria-pressed="true"] svg{color:var(--rust-hi)}
+.os-you{width:6px;height:6px;border-radius:var(--r-light);background:var(--cu-hi);box-shadow:0 0 6px var(--cu-hi);flex:none}
+.os-you[hidden]{display:none}
+.dl-bay-body{padding:var(--s-2) var(--s-3)}
+.pkg-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;margin-bottom:8px}
+.pkg-file{font:500 var(--t-12) var(--mono);color:var(--fg2);word-break:break-all}
+.pkg-row{display:flex;flex-wrap:wrap;gap:8px}
+.pkg-pill{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:7px 12px;border-radius:var(--r-ctl);border:1px solid var(--edge2);background:#121416;color:var(--fg2);font:600 var(--t-13) var(--mono);cursor:pointer}
+.pkg-pill:hover{border-color:var(--fg2);color:var(--fg)}
+.pkg-pill[aria-pressed="true"]{border-color:var(--rust);background:rgba(232,99,26,.14);color:var(--fg);box-shadow:inset 0 0 0 1px rgba(232,99,26,.35)}
+.pkg-pill .sz{color:var(--dim);font-weight:500}
+.pkg-pill[aria-pressed="true"] .sz{color:var(--fg2)}
+.pkg-pill .rec{padding:1px 6px;border-radius:var(--r-ctl);background:rgba(63,165,138,.16);border:1px solid rgba(63,165,138,.5);color:var(--cu-hi);font:700 var(--t-12) var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.dl-compat{margin:12px 0 0;padding:10px 12px;border-radius:var(--r-ctl);border:1px solid rgba(242,183,5,.45);border-left:3px solid var(--haz);background:rgba(242,183,5,.07);color:var(--fg);font:500 var(--t-13)/1.5 var(--sans);max-width:none}
+.dl-compat[hidden]{display:none}
+.dl-cta{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-2);margin-top:12px;padding:14px 18px;border-radius:var(--r-plate);border:1px solid #ffc091;background:linear-gradient(180deg,#ffa05c,var(--rust) 52%,#d85712);color:#120700;box-shadow:inset 0 0 0 2px #120700,inset 0 0 0 3px rgba(255,216,184,.58),0 18px 42px -14px rgba(232,99,26,.72)}
+.dl-cta:hover{color:#120700;border-color:#ffe0c7;box-shadow:inset 0 0 0 2px #120700,inset 0 0 0 3px rgba(255,232,212,.82),0 22px 52px -12px rgba(255,138,61,.88);transform:translateY(-1px)}
+.dl-cta.is-beta{border-color:rgba(242,183,5,.7);background:linear-gradient(180deg,#2c3034,#1a1d20);color:var(--fg);box-shadow:inset 0 0 0 2px #0b0c0d,inset 0 0 0 3px rgba(242,183,5,.38),0 14px 32px -16px #000}
+.dl-cta.is-beta:hover{color:var(--fg);border-color:var(--haz);box-shadow:inset 0 0 0 2px #0b0c0d,inset 0 0 0 3px rgba(242,183,5,.7),0 18px 40px -14px rgba(242,183,5,.25)}
+.dl-cta-ico{width:46px;height:46px;display:grid;place-items:center;border-radius:var(--r-ctl);background:#120700;border:1px solid rgba(255,192,145,.38);color:var(--rust-hi)}
+.dl-cta-ico svg{width:24px;height:24px}
+.dl-cta.is-beta .dl-cta-ico{background:#0b0c0d;border-color:rgba(242,183,5,.45);color:var(--haz)}
+.dl-cta-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dl-cta-title{font:900 var(--t-30)/1 var(--stencil);letter-spacing:.04em;text-transform:uppercase;color:#120700}
+.dl-cta-meta{font:600 var(--t-13)/1.35 var(--mono);color:#120700;word-break:break-word}
+.dl-cta.is-beta .dl-cta-title{color:var(--fg)}
+.dl-cta.is-beta .dl-cta-meta{color:var(--fg2)}
+.dl-cta-arr{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--r-ctl);background:rgba(18,7,0,.18);border:1px solid rgba(18,7,0,.28);color:#120700}
+.dl-cta.is-beta .dl-cta-arr{background:rgba(242,183,5,.12);border-color:rgba(242,183,5,.4);color:var(--haz)}
+.dl-cta:hover .dl-cta-arr svg{transform:translateY(2px)}
+.dl-status{margin:8px 0 0;font:600 var(--t-13) var(--mono);color:var(--cu-hi);max-width:none}
+.dl-status:empty{display:none}
+.dl-dock{margin-top:var(--s-2);border-radius:var(--r-ctl);border:1px solid var(--edge);background:#0d0f11;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr)}
+.dl-dock-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 12px;align-items:start;padding:10px 14px;border-top:1px solid var(--edge)}
+.dl-dock-row:first-child{border-top:0}
+@media(min-width:960px){
+  .dl-dock{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+  .dl-dock-row{border-top:0;border-left:1px solid var(--edge);grid-template-columns:68px minmax(0,1fr)}
+  .dl-dock-row:first-child{border-left:0}
+}
+.dl-dock-k{font:700 var(--t-12)/1.8 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--rust-hi)}
+.dl-dock-k.cu{color:var(--cu-hi)}
+.dl-dock-v{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dl-cmd-row,.dl-sha-row{display:flex;align-items:center;gap:8px;min-width:0}
+.dl-cmd-row[hidden]{display:none}
+.dl-prompt{font:700 var(--t-13) var(--mono);color:var(--rust-hi);flex:none}
+.dl-cmd-row code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:6px 10px;border-radius:var(--r-ctl);border:1px solid var(--edge);background:#070809;color:var(--fg);font:500 var(--t-13)/1.4 var(--mono)}
+.dl-sha{flex:1;min-width:0;padding:6px 10px;border-radius:var(--r-ctl);border:1px solid var(--edge);background:#070809;color:var(--fg2);font:500 var(--t-12)/1.45 var(--mono);word-break:break-all;user-select:all}
+.dl-copy{flex:none;min-height:30px;padding:4px 10px;border-radius:var(--r-ctl);border:1px solid var(--edge2);background:var(--plate2);color:var(--fg2);font:700 var(--t-12) var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.dl-copy:hover{border-color:var(--rust);color:var(--fg)}
+.dl-copy[data-copied="true"]{border-color:var(--cu-hi);color:var(--cu-hi)}
+.dl-note,.dl-verify-line{margin:0;font:500 var(--t-13)/1.5 var(--sans);color:var(--fg2);max-width:var(--measure)}
+.dl-verify-line{color:var(--dim);display:flex;align-items:center;gap:6px;min-width:0;max-width:none}
+.dl-verify-line code{font-size:var(--t-12);overflow-x:auto;white-space:nowrap;max-width:100%;display:inline-block}
+.dl-all-toggle{display:inline-flex;align-items:center;gap:8px;margin-top:var(--s-2);min-height:34px;padding:6px 12px;border-radius:var(--r-ctl);border:1px solid var(--edge);background:transparent;color:var(--fg2);font:600 var(--t-13) var(--mono);letter-spacing:.06em;text-transform:uppercase;text-align:left;cursor:pointer}
+.dl-all-toggle:hover{border-color:var(--rust);color:var(--fg)}
+.dl-all-toggle[hidden]{display:none}
+.dl-all-toggle .twisty{display:inline-block}
+.dl-all-toggle[aria-expanded="true"] .twisty{transform:rotate(90deg)}
+.dl.collapsed{display:none}
+@media(max-width:680px){
+  .dl-bay-bar,.dl-bay-body{padding:12px var(--s-2)}
+  .os-tab{font-size:var(--t-12);color:var(--fg2);letter-spacing:.05em;gap:6px;padding:10px 6px}
+  .dl-cta{padding:14px;gap:12px}
+  .dl-cta-ico{width:38px;height:38px}
+  .dl-cta-ico svg{width:20px;height:20px}
+  .dl-cta-title{font-size:var(--t-22)}
+  .dl-cta-meta{font-size:var(--t-12)}
+  .dl-cta-arr{width:34px;height:34px}
+  .dl-dock-row{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 12px}
+  .dl-cmd-row,.dl-sha-row{flex-wrap:wrap}
+}
+@media(max-width:360px){
+  .os-tab{gap:4px;padding:10px 4px;letter-spacing:.02em}
+  .os-tab svg{display:none}
+}
+
 .dl{margin-top:var(--s-2)}
 .dl .card{padding:var(--s-3)}
 .dl .os{font:800 var(--t-30) var(--stencil);text-transform:uppercase}
@@ -200,8 +306,18 @@ details.chan>summary:hover h3 b{color:var(--rust-hi)}
       <h1><span class="row">The OBS</span><span class="row out">you know.</span><span class="row"><em>Rebuilt</em> in Rust.</span></h1>
       <p class="lede">An independent rewrite of OBS Studio, one module at a time. The libobs C ABI, the obs-websocket v5 protocol and your plugins, scenes and profiles are built to keep working, and {{n_fixed}} upstream bugs are already fixed.</p>
       <div class="actions">
-        <a class="btn primary" href="#download">Download {{cta_version}} ↓</a>
-        <a class="btn" href="https://github.com/obs-rust/obs-studio">★ {{stars}} on GitHub</a>
+        <a class="btn primary hero-dl" id="hero-dl" href="#download">
+          <span class="hero-dl-ico" id="hero-dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5M5 20h14"/></svg></span>
+          <span class="hero-dl-copy">
+            <span class="hero-dl-title" id="hero-dl-title">Download {{cta_version}}</span>
+            <span class="hero-dl-sub" id="hero-dl-sub">Windows · macOS · Linux</span>
+          </span>
+          <span class="hero-dl-arr" aria-hidden="true">↓</span>
+        </a>
+        <div class="hero-sub-actions">
+          <a class="btn hero-gh" href="https://github.com/obs-rust/obs-studio">★ {{stars}} on GitHub</a>
+          <p class="hero-dl-alt" id="hero-dl-alt" hidden><a href="#download">Other platforms &amp; checksums ↓</a></p>
+        </div>
       </div>
       {{endorsement_quote}}
       <div class="rel"><span class="dot"></span> {{release_line}}</div>
@@ -281,7 +397,7 @@ details.chan>summary:hover h3 b{color:var(--rust-hi)}
   <div class="wrap">
     <span class="eyebrow">Download</span>
     <h2>Get OBS Studio <em>Rust</em></h2>
-    <p class="lede">It installs and runs <b>beside</b> upstream OBS with its own app identity and settings folder, so you can try it without uninstalling anything. Your OS is listed first.</p>
+    <p class="lede">It installs and runs <b>beside</b> upstream OBS with its own app identity and settings folder, so you can try it without uninstalling anything. Your platform is selected automatically.</p>
     {{downloads}}
     <div class="limits plate">
       <h3>What to expect</h3>
@@ -349,9 +465,258 @@ details.chan>summary:hover h3 b{color:var(--rust-hi)}
 </section>
 </main>
 {{footer}}
+<script type="application/json" id="dl-data">{{downloads_json}}</script>
 <script>
-(()=>{const ua=navigator.userAgent,os=/Windows/.test(ua)?'windows':/Mac OS X/.test(ua)&&!/iPhone|iPad/.test(ua)?'macos':/Linux/.test(ua)&&!/Android/.test(ua)?'linux':'';
-if(os)document.querySelectorAll('.dl [data-os="'+os+'"]').forEach(c=>{c.parentNode.prepend(c);c.classList.add('yours')});
+(()=>{
+const OS_NAME={windows:'Windows',macos:'macOS',linux:'Linux'};
+const WIN_OLD={'5.0':'Windows 2000','5.1':'Windows XP','5.2':'Windows XP','6.0':'Windows Vista','6.1':'Windows 7','6.2':'Windows 8','6.3':'Windows 8.1'};
+const MOBILE_RE=/android|iphone|ipad|ipod|cros|playstation|xbox/i;
+
+function detectSync(){
+  const ua=navigator.userAgent||'',plat=(navigator.platform||'').toLowerCase(),tp=navigator.maxTouchPoints||0;
+  const uad=navigator.userAgentData,uap=(uad&&typeof uad.platform==='string'?uad.platform:'').toLowerCase();
+  let os=null;
+  if(uap==='macos')os='macos';
+  else if(uap==='windows')os='windows';
+  else if(uap==='linux')os='linux';
+  else if(!MOBILE_RE.test(ua)){
+    if(plat.startsWith('mac'))os=tp>1?null:'macos';
+    else if(plat.startsWith('win'))os='windows';
+    else if(plat.includes('linux'))os='linux';
+    else if(/macintosh|mac os x/i.test(ua))os='macos';
+    else if(/windows/i.test(ua))os='windows';
+    else if(/linux|x11/i.test(ua))os='linux';
+  }
+  let arch=null;
+  if(os&&os!=='macos'){
+    const s=(plat+' '+ua).toLowerCase();
+    if(/aarch64|arm64|armv8/.test(s))arch='arm64';
+    else if(/x86_64|x86-64|amd64|win64|wow64|\bx64\b/.test(s))arch='x64';
+  }
+  const wm=os==='windows'?/\bwindows nt (5\.\d+|6\.[0-3])\b/i.exec(ua):null;
+  return{os,arch,bitness32:false,unsupportedWin:wm?(WIN_OLD[wm[1]]||'Windows NT '+wm[1]):null};
+}
+
+async function detectHighEntropy(base){
+  const uad=navigator.userAgentData;
+  if(!uad||typeof uad.getHighEntropyValues!=='function')return base;
+  try{
+    const h=await uad.getHighEntropyValues(['architecture','bitness']);
+    const a=typeof h.architecture==='string'?h.architecture.toLowerCase():'';
+    const b32=h.bitness==='32';
+    let arch=base.arch;
+    if(b32)arch=null;
+    else if(a==='arm')arch='arm64';
+    else if(a==='x86')arch='x64';
+    return{...base,arch,bitness32:b32};
+  }catch{return base;}
+}
+
+function detectSummary(det){
+  if(!det.os)return{ok:false,text:'Choose your desktop OS below'};
+  if(det.unsupportedWin)return{ok:false,text:'Detected: '+det.unsupportedWin+' (unsupported — requires 64-bit Windows 10+)'};
+  if(det.bitness32)return{ok:false,text:'Detected: '+OS_NAME[det.os]+' (32-bit — 64-bit OS required)'};
+  if(det.os==='macos'){
+    return{ok:true,text:det.arch==='arm64'?'Detected: macOS · Apple Silicon':det.arch==='x64'?'Detected: macOS · Intel':'Detected: macOS · Apple Silicon pre-selected'};
+  }
+  if(det.os==='windows'){
+    return{ok:true,text:det.arch==='arm64'?'Detected: Windows · ARM64':det.arch==='x64'?'Detected: Windows · x64':'Detected: Windows · x64 pre-selected'};
+  }
+  return{ok:true,text:det.arch==='arm64'?'Detected: Linux · ARM64 (x86_64 builds shown)':'Detected: Linux · x86_64'};
+}
+
+function pickPreferred(builds,os,arch){
+  const list=builds.filter(b=>b.os===os);
+  if(!list.length)return builds[0]||null;
+  if(os==='windows'){
+    const a=arch==='arm64'?'arm64':'x64';
+    return list.find(b=>b.kind==='installer'&&b.arch===a)||list.find(b=>b.kind==='portable'&&b.arch===a)||list[0];
+  }
+  if(os==='macos'){
+    const a=arch==='x64'?'x64':'arm64';
+    return list.find(b=>b.arch===a)||list[0];
+  }
+  return list.find(b=>b.kind==='appimage')||list[0];
+}
+
+async function copyText(text,btn){
+  let ok=false;
+  try{if(navigator.clipboard){await navigator.clipboard.writeText(text);ok=true;}}catch{}
+  if(!ok){
+    const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy');}catch{}ta.remove();
+    btn.focus({preventScroll:true});
+  }
+  const orig=btn.dataset.orig||btn.textContent;btn.dataset.orig=orig;
+  btn.textContent=ok?'Copied':'Select';btn.dataset.copied=ok?'true':'false';
+  clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=orig;delete btn.dataset.copied;},1500);
+}
+
+function cloneOsIcon(bay,os){
+  const svg=bay.querySelector('.os-tab[data-pick-os="'+os+'"] svg');
+  return svg?svg.cloneNode(true):null;
+}
+
+const raw=document.getElementById('dl-data');
+const payload=raw?JSON.parse(raw.textContent||'{}'):{channels:[]};
+const channels=payload.channels||[];
+const controllers=[];
+let det=detectSync();
+
+function syncHero(d){
+  const stable=channels.find(c=>c.id==='stable');
+  const heroBtn=document.getElementById('hero-dl');
+  const heroIco=document.getElementById('hero-dl-ico');
+  const heroTitle=document.getElementById('hero-dl-title');
+  const heroSub=document.getElementById('hero-dl-sub');
+  const heroAlt=document.getElementById('hero-dl-alt');
+  const firstBay=document.querySelector('[data-dl-bay="stable"]');
+  if(!stable||!heroBtn||!heroTitle||!heroSub)return;
+  if(!d.os){
+    heroBtn.href='#download';
+    heroTitle.textContent='Download '+stable.version;
+    heroSub.textContent='Windows · macOS · Linux';
+    if(heroAlt)heroAlt.hidden=true;
+    return;
+  }
+  const b=pickPreferred(stable.builds,d.os,d.arch);
+  if(!b)return;
+  if(firstBay&&heroIco){const ic=cloneOsIcon(firstBay,d.os);if(ic)heroIco.replaceChildren(ic);}
+  heroTitle.textContent='Download for '+OS_NAME[d.os];
+  const uncertain=(d.os==='macos'&&!d.arch)||(d.os==='linux'&&d.arch==='arm64')||!!d.unsupportedWin||d.bitness32;
+  if(uncertain){
+    heroBtn.href='#download';
+    heroSub.textContent=d.os==='macos'&&!d.arch?stable.version+' · Apple Silicon / Intel':stable.version+' · Choose build below';
+  }else{
+    heroBtn.href=b.url;
+    heroSub.textContent=stable.version+' · '+b.short_label+' · '+b.size;
+  }
+  if(heroAlt)heroAlt.hidden=false;
+}
+
+channels.forEach(chan=>{
+  const bay=document.querySelector('[data-dl-bay="'+chan.id+'"]');
+  const toggle=document.querySelector('[data-all-toggle="'+chan.id+'"]');
+  const grid=document.querySelector('[data-all-grid="'+chan.id+'"]');
+  if(!bay)return;
+  bay.hidden=false;
+  if(toggle&&grid){
+    toggle.hidden=false;grid.classList.add('collapsed');
+    toggle.addEventListener('click',()=>{
+      const open=grid.classList.toggle('collapsed')===false;
+      toggle.setAttribute('aria-expanded',String(open));
+    });
+  }
+  const detText=bay.querySelector('[data-detect-text]');
+  const detDot=bay.querySelector('.dl-dot');
+  const pkgRow=bay.querySelector('[data-pkg-row]');
+  const pkgFile=bay.querySelector('[data-pkg-file]');
+  const compat=bay.querySelector('[data-compat]');
+  const cta=bay.querySelector('[data-dl-cta]');
+  const ctaIco=bay.querySelector('[data-cta-ico]');
+  const ctaTitle=bay.querySelector('[data-cta-title]');
+  const ctaMeta=bay.querySelector('[data-cta-meta]');
+  const status=bay.querySelector('[data-dl-status]');
+  const runLabel=bay.querySelector('[data-run-label]');
+  const cmdRow=bay.querySelector('[data-cmd-row]');
+  const runCmd=bay.querySelector('[data-run-cmd]');
+  const runNote=bay.querySelector('[data-run-note]');
+  const shaEl=bay.querySelector('[data-sha]');
+  const verifyEl=bay.querySelector('[data-verify-cmd]');
+  const copyCmdBtn=bay.querySelector('[data-copy-cmd]');
+  const copyShaBtn=bay.querySelector('[data-copy-sha]');
+
+  let userPicked=false;
+  let curOs=det.os||'windows';
+  let curBuild=pickPreferred(chan.builds,curOs,det.arch);
+  let dlTimer=0;
+
+  function renderBuild(b){
+    if(!b)return;
+    clearTimeout(dlTimer);
+    curBuild=b;
+    const ic=cloneOsIcon(bay,b.os);if(ic&&ctaIco)ctaIco.replaceChildren(ic);
+    cta.href=b.url;
+    ctaTitle.textContent='Download for '+OS_NAME[b.os];
+    ctaMeta.textContent=chan.name+' '+chan.version+' · '+b.label+' · '+b.size;
+    pkgFile.textContent=b.filename;
+    runLabel.textContent=b.run_label;
+    if(b.run_cmd){cmdRow.hidden=false;runCmd.textContent=b.run_cmd;}else{cmdRow.hidden=true;runCmd.textContent='';}
+    runNote.textContent=b.run_note;
+    shaEl.textContent=b.sha256;
+    verifyEl.textContent=b.verify_cmd;
+    pkgRow.querySelectorAll('.pkg-pill').forEach(p=>p.setAttribute('aria-pressed',String(p.dataset.fn===b.filename)));
+    status.textContent='';
+  }
+
+  function renderOs(os,archHint){
+    curOs=os;
+    bay.querySelectorAll('.os-tab').forEach(t=>{
+      t.setAttribute('aria-pressed',String(t.dataset.pickOs===os));
+      const dot=t.querySelector('.os-you');
+      if(dot)dot.hidden=det.os!==t.dataset.pickOs;
+    });
+    const list=chan.builds.filter(b=>b.os===os);
+    const pref=pickPreferred(chan.builds,os,archHint);
+    pkgRow.replaceChildren();
+    list.forEach(b=>{
+      const btn=document.createElement('button');
+      btn.type='button';btn.className='pkg-pill';btn.dataset.fn=b.filename;
+      const isRec=pref&&b.filename===pref.filename;
+      const lbl=document.createElement('span');lbl.textContent=b.label;btn.appendChild(lbl);
+      const sz=document.createElement('span');sz.className='sz';sz.textContent=b.size;btn.appendChild(sz);
+      if(isRec){const r=document.createElement('span');r.className='rec';r.textContent=det.os===os&&det.arch===b.arch&&!det.unsupportedWin&&!det.bitness32?'Detected':'Recommended';btn.appendChild(r);}
+      btn.addEventListener('click',()=>{userPicked=true;renderBuild(b);});
+      pkgRow.appendChild(btn);
+    });
+    let note='';
+    if(os==='macos'&&det.os==='macos'&&!det.arch)note='Apple Silicon is pre-selected — pick Intel above for older Intel Macs.';
+    else if(os==='linux'&&det.os==='linux'&&det.arch==='arm64')note='Your browser reports Linux ARM64 — current Linux packages target x86_64.';
+    else if(os==='windows'&&det.unsupportedWin)note='Your browser reports '+det.unsupportedWin+' — OBS Studio Rust requires 64-bit Windows 10 or newer.';
+    else if(det.os===os&&det.bitness32)note='Your browser reports a 32-bit environment — OBS Studio Rust requires a 64-bit OS.';
+    compat.textContent=note;compat.hidden=!note;
+    renderBuild(pref);
+  }
+
+  function applyDetection(d){
+    det=d;
+    const sum=detectSummary(d);
+    detText.textContent=sum.text;
+    detDot.classList.toggle('ok',sum.ok);
+    if(grid&&d.os){
+      const card=grid.querySelector('[data-os="'+d.os+'"]');
+      if(card){card.parentNode.prepend(card);card.classList.add('yours');}
+    }
+    if(!userPicked)renderOs(d.os||'windows',d.arch);
+    else bay.querySelectorAll('.os-tab').forEach(t=>{const dot=t.querySelector('.os-you');if(dot)dot.hidden=d.os!==t.dataset.pickOs;});
+  }
+
+  bay.querySelectorAll('.os-tab').forEach(t=>t.addEventListener('click',()=>{
+    userPicked=true;renderOs(t.dataset.pickOs,t.dataset.pickOs===det.os?det.arch:null);
+  }));
+  cta.addEventListener('click',()=>{
+    if(!curBuild)return;
+    ctaTitle.textContent='Downloading ✓';
+    status.textContent='Downloading '+curBuild.filename+' — verify with the SHA-256 below.';
+    clearTimeout(dlTimer);dlTimer=setTimeout(()=>{if(curBuild)ctaTitle.textContent='Download for '+OS_NAME[curBuild.os];},4000);
+  });
+  copyCmdBtn.addEventListener('click',()=>{if(curBuild&&curBuild.run_cmd)copyText(curBuild.run_cmd,copyCmdBtn);});
+  copyShaBtn.addEventListener('click',()=>{if(curBuild)copyText(curBuild.sha256,copyShaBtn);});
+
+  applyDetection(det);
+  controllers.push({applyDetection});
+});
+
+syncHero(det);
+detectHighEntropy(det).then(hi=>{
+  if(hi.arch!==det.arch||hi.bitness32!==det.bitness32){
+    det=hi;
+    controllers.forEach(c=>c.applyDetection(det));
+    syncHero(det);
+  }
+});
+
 document.querySelectorAll('[data-video-box]').forEach(box=>{
   const v=box.querySelector('video'),btn=box.querySelector('.vplay'),tally=box.closest('.vmon')?.querySelector('.tally');
   const sync=()=>{const on=!v.paused&&!v.ended;box.classList.toggle('playing',on||v.currentTime>0);if(tally){tally.classList.toggle('onair',on);tally.classList.toggle('live',on);}};

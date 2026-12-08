@@ -19,8 +19,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from models import (CorpusFile, DisclosureArchives, EndorsementsFile, Manifest, McpSchemaFile, PublishedFile,  # noqa: E402
-                    ReplayInline, WsProtocol)
+from models import (CorpusFile, DisclosureArchives, DownloadsInline, EndorsementsFile, Manifest, McpSchemaFile,  # noqa: E402
+                    PublishedFile, ReplayInline, WsProtocol)
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED = ["index.html", "404.html", "websocket/index.html", "examples/index.html", "ai/index.html",
@@ -239,6 +239,7 @@ def main() -> int:
     errs.extend(check_replay(site))
     errs.extend(check_security(site))
     errs.extend(check_endorsements(site))
+    errs.extend(check_downloads_picker(site))
 
     # agent router and manifest (DESIGN.md P0 #2)
     llms_text = (site / "llms.txt").read_text()
@@ -526,6 +527,39 @@ def check_endorsements(site: Path) -> list[str]:
                 errs.append(f"endorsements: / does not reference /endorsements/media/{m.file}")
         if item.source_url not in home:
             errs.append(f"endorsements: / does not link source {item.source_url}")
+    return errs
+
+
+DL_DATA = re.compile(r'<script type="application/json" id="dl-data">(.*?)</script>', re.S)
+
+
+def check_downloads_picker(site: Path) -> list[str]:
+    """The platform download picker on / inlines typed JSON matching the verified static release cards."""
+    f = site / "index.html"
+    if not f.is_file():
+        return []
+    text = f.read_text()
+    m = DL_DATA.search(text)
+    if m is None:
+        return ['index.html: missing <script type="application/json" id="dl-data">']
+    data = DownloadsInline.model_validate_json(m.group(1))
+    static = text[:m.start()] + text[m.end():]
+    errs: list[str] = []
+    if {c.id for c in data.channels} != {"stable", "beta"}:
+        errs.append(f"index.html: dl-data channels are {[c.id for c in data.channels]}, want stable and beta")
+    for ch in data.channels:
+        if f'data-dl-bay="{ch.id}"' not in static:
+            errs.append(f"index.html: missing data-dl-bay={ch.id!r}")
+        if f'class="grid g3 dl" data-all-grid="{ch.id}"' not in static:
+            errs.append(f"index.html: static download grid for {ch.id} must stay uncollapsed with JS off")
+        oses = {b.os for b in ch.builds}
+        if oses != {"windows", "macos", "linux"}:
+            errs.append(f"index.html: dl-data {ch.id} covers {sorted(oses)}, want windows/macos/linux")
+        for b in ch.builds:
+            if f'href="{b.url}"' not in static or f'>{b.sha256}</code>' not in static:
+                errs.append(f"index.html: dl-data {ch.id} build {b.filename} missing from static download cards")
+    if 'id="hero-dl"' not in static:
+        errs.append('index.html: missing hero download CTA (#hero-dl)')
     return errs
 
 

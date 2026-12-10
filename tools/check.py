@@ -506,7 +506,12 @@ def check_endorsements(site: Path) -> list[str]:
     if not manifest.is_file():
         return ["endorsements: endorsements/endorsements.json is missing"]
     data = EndorsementsFile.model_validate_json(manifest.read_bytes())
-    media = [m for item in data.endorsements for m in (item.video, item.poster, item.captions)]
+    media = [
+        m
+        for item in data.endorsements
+        for m in (item.video, item.poster, item.captions, item.video_landscape, item.poster_landscape)
+        if m is not None
+    ]
     out_dir = site / "endorsements/media"
     shipped = {p.name for p in out_dir.iterdir() if p.is_file()} if out_dir.is_dir() else set[str]()
     if stray := sorted(shipped - {m.file for m in media}):
@@ -522,7 +527,12 @@ def check_endorsements(site: Path) -> list[str]:
         errs.append(f"endorsements: want 1 featured endorsement, found {len(featured)}")
     else:
         item = featured[0]
-        for m in (item.video, item.poster, item.captions):
+        featured_media = [
+            m
+            for m in (item.video, item.poster, item.captions, item.video_landscape, item.poster_landscape)
+            if m is not None
+        ]
+        for m in featured_media:
             if f"/endorsements/media/{m.file}" not in home:
                 errs.append(f"endorsements: / does not reference /endorsements/media/{m.file}")
         if item.source_url not in home:

@@ -199,7 +199,11 @@ def download_md(chans: list[Channel], groups: tuple[DownloadGroup, ...], readme:
     out = ["# Download OBS Studio Rust", "",
            "Two channels. **Stable** is recommended; **Beta** is the newest build from master. Verify a download "
            "with `sha256sum <file>` (Linux), `shasum -a 256 <file>` (macOS) or `Get-FileHash <file>` "
-           "(Windows PowerShell); it must equal the SHA-256 listed.", ""]
+           "(Windows PowerShell); it must equal the SHA-256 listed.", "",
+           "## Quick install (one-line script)", "",
+           "Both installers fetch `SHA256SUMS` first and verify SHA-256 before installing (add `--dry-run` / `-DryRun` to preview):", "",
+           "- **macOS & Linux** ([install.sh](https://obs-rust.com/install.sh)): `curl -fsSL https://obs-rust.com/install.sh | sh` (beta: `curl -fsSL https://obs-rust.com/install.sh | sh -s -- --beta`)",
+           "- **Windows PowerShell** ([install.ps1](https://obs-rust.com/install.ps1)): `irm https://obs-rust.com/install.ps1 | iex` (beta: `& ([scriptblock]::Create((irm https://obs-rust.com/install.ps1))) -Beta`)", ""]
     for ch in chans:
         out += [f"## {ch.name}: {ch.rel.name or ch.rel.tag_name}", "",
                 f"Tag `{ch.rel.tag_name}`, published {(ch.rel.published_at or '')[:10]}. {ch.note} "

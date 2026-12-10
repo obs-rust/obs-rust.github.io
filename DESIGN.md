@@ -488,4 +488,4 @@ within step 4's allowance is not a failure and is not reported.
 
 No framework, bundler, analytics, cookie banner or third-party embed. No server-side search,
 hosted MCP endpoint or embedding service. No hand-edited copy of upstream docs. No blog, light
-theme or new workflow file. No claim the build cannot check. No stock art, carousel, video or scroll-jacking.
+theme or new workflow file. No claim the build cannot check. No stock art, carousel, third-party video embed or scroll-jacking.

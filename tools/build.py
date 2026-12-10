@@ -439,31 +439,46 @@ def downloads_inline(chans: list[Channel]) -> str:
 
 
 def render_download_bay(ch: Channel) -> str:
-    """Render the interactive clud.bot-style platform picker shell for one channel (hidden with JS off)."""
+    """Render the interactive clud.bot-style dual-mode (script + package) platform picker shell."""
     cid = ch.name.lower()
     date = (ch.rel.published_at or "")[:10]
     ver = ch.rel.tag_name.removeprefix("obs-studio-rust-")
     badge_cls = "tag cu" if cid == "stable" else "tag haz"
+    is_beta = cid == "beta"
+    sh_cmd = "curl -fsSL https://obs-rust.com/install.sh | sh -s -- --beta" if is_beta else "curl -fsSL https://obs-rust.com/install.sh | sh"
+    ps_cmd = "& ([scriptblock]::Create((irm https://obs-rust.com/install.ps1))) -Beta" if is_beta else "irm https://obs-rust.com/install.ps1 | iex"
+    chan_jump = ' <a class="dl-chan-jump" href="#beta" data-open-beta>Need Beta / MSI? ↓</a>' if not is_beta else ""
     tabs = "".join(
         f'<button type="button" class="os-tab" data-pick-os="{g.os_key}" aria-pressed="false">'
         f'{OS_ICONS[g.os_key]}<span>{g.os_name}</span><i class="os-you" aria-hidden="true" hidden></i></button>'
         for g in DL_GROUPS
     )
     return (
-        f'<div class="plate dl-bay" data-dl-bay="{cid}" hidden>'
+        f'<div class="plate dl-bay" data-dl-bay="{cid}" data-sh-cmd="{esc(sh_cmd)}" data-ps-cmd="{esc(ps_cmd)}" hidden>'
         f'<div class="dl-bay-bar">'
         f'<span class="dl-detect" aria-live="polite"><i class="dl-dot" aria-hidden="true"></i>'
         f'<span data-detect-text>Detecting your system…</span></span>'
         f'<span class="dl-ver"><span class="{badge_cls}">{esc(ch.name)}</span>'
-        f'<span>{esc(ver)} · {esc(date)}</span></span>'
+        f'<span>{esc(ver)} · {esc(date)}</span>{chan_jump}</span>'
         f'</div>'
         f'<div class="os-tabs" role="group" aria-label="Operating system">{tabs}</div>'
         f'<div class="dl-bay-body">'
-        f'<div class="pkg-head"><span class="label">Package &amp; architecture</span>'
+        f'<div class="dl-script">'
+        f'<div class="dl-script-head"><span class="label">Quick install (terminal)</span>'
+        f'<span class="dl-script-links"><a href="/install.sh" data-script-view>View script</a>'
+        f'<span class="dl-script-sep" aria-hidden="true">·</span>'
+        f'<span data-script-trust>Verifies SHA256SUMS · add --dry-run to preview</span></span></div>'
+        f'<div class="dl-cmd-row">'
+        f'<span class="dl-prompt" data-script-prompt aria-hidden="true">$</span>'
+        f'<code data-script-cmd>{esc(sh_cmd)}</code>'
+        f'<button type="button" class="dl-copy" data-copy-script aria-label="Copy install command">Copy</button>'
+        f'</div>'
+        f'</div>'
+        f'<div class="pkg-head"><span class="label">Or download package directly</span>'
         f'<span class="pkg-file" data-pkg-file></span></div>'
         f'<div class="pkg-row" role="group" aria-label="Package format" data-pkg-row></div>'
         f'<p class="dl-compat" data-compat role="status" hidden></p>'
-        f'<a class="dl-cta{" is-beta" if cid == "beta" else ""}" data-dl-cta href="{esc(ch.rel.html_url)}">'
+        f'<a class="dl-cta{" is-beta" if is_beta else ""}" data-dl-cta href="{esc(ch.rel.html_url)}">'
         f'<span class="dl-cta-ico" data-cta-ico aria-hidden="true">{OS_ICONS["windows"]}</span>'
         f'<span class="dl-cta-copy">'
         f'<span class="dl-cta-title" data-cta-title>Download {esc(ver)}</span>'
@@ -521,7 +536,16 @@ def render_downloads(chans: list[Channel]) -> str:
         toggle = (f'<button type="button" class="dl-all-toggle" data-all-toggle="{cid}" aria-expanded="false" hidden>'
                   f'<span class="twisty" aria-hidden="true">▸</span> '
                   f'All {n_files} {esc(ch.name)} packages &amp; SHA-256 checksums</button>')
-        body = (f'<p class="muted">{esc(ch.note)}</p>{bay}{toggle}'
+        static_scripts = (
+            '<div class="plate dl-scripts-static" data-scripts-static>'
+            '<div class="dl-scripts-grid">'
+            '<div><span class="label">macOS &amp; Linux (<a href="/install.sh">install.sh</a>)</span>'
+            '<code>curl -fsSL https://obs-rust.com/install.sh | sh</code></div>'
+            '<div><span class="label">Windows PowerShell (<a href="/install.ps1">install.ps1</a>)</span>'
+            '<code>irm https://obs-rust.com/install.ps1 | iex</code></div>'
+            '</div></div>'
+        ) if cid == "stable" else ""
+        body = (f'<p class="muted">{esc(ch.note)}</p>{bay}{static_scripts}{toggle}'
                 f'<div class="grid g3 dl" data-all-grid="{cid}">{"".join(cards)}</div>')
         if ch.name == "Stable":
             out.append(f'<div class="chan" id="{cid}"><h3>{title}</h3>{body}</div>')
@@ -1056,6 +1080,15 @@ def parse_args() -> Args:
     return Args(obs_studio=Path(ns.obs_studio).resolve(), out=Path(ns.out).resolve(), offline=bool(ns.offline))
 
 
+def publish_installers(obs: Path, out: Path) -> None:
+    """Copy canonical install.sh and install.ps1 straight from obs-studio/installer/ (zero drift)."""
+    for name in ("install.sh", "install.ps1"):
+        src = obs / "installer" / name
+        if not src.is_file():
+            raise SystemExit(f"installers: {src} missing from the obs-studio checkout (sparse path?)")
+        shutil.copyfile(src, out / name)
+
+
 def main() -> None:
     a = parse_args()
     obs, out = a.obs_studio, a.out
@@ -1063,6 +1096,7 @@ def main() -> None:
         shutil.rmtree(out)
     shutil.copytree(ROOT / "assets", out / "assets")
     hero_img = hero_image(obs, out)
+    publish_installers(obs, out)
     for f in ["CNAME", ".nojekyll"]:
         if (ROOT / f).exists():
             shutil.copy(ROOT / f, out / f)

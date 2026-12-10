@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-{{head:OBS Studio Rust — the OBS you know, rebuilt in Rust|An independent, hybrid Rust/C/C++ rewrite of OBS Studio. Same libobs C ABI, same obs-websocket v5 protocol, same plugins, plus {{n_fixed}} upstream bugs fixed. Beta downloads for Windows, macOS and Linux.}}
+{{head:OBS Studio Rust — the OBS you know, rebuilt in Rust|An independent, hybrid Rust/C/C++ rewrite of OBS Studio. Same libobs C ABI, same obs-websocket v5 protocol, same plugins, plus {{n_fixed}} upstream bugs fixed. Stable and beta downloads for Windows, macOS and Linux.}}
 <style>
 /* hero: Design 2 dual-monitor desk (pitch left, 9:16 endorsement + live app monitor right) */
 .hero{position:relative;padding-bottom:var(--s-5)}
@@ -119,7 +119,21 @@ details.chan>summary:hover h3 b{color:var(--rust-hi)}
 .dl-detect{display:inline-flex;align-items:center;gap:8px;color:var(--fg)}
 .dl-dot{width:8px;height:8px;border-radius:var(--r-light);background:var(--dim);flex:none}
 .dl-dot.ok{background:var(--cu-hi);box-shadow:0 0 8px var(--cu-hi)}
-.dl-ver{display:inline-flex;align-items:center;gap:8px;color:var(--fg2)}
+.dl-ver{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--fg2)}
+.dl-chan-jump{color:var(--cu-hi);font:600 var(--t-12) var(--mono);text-transform:none;letter-spacing:0;margin-left:4px}
+.dl-chan-jump:hover{color:#9ae8d0}
+.dl-script{padding:10px 12px;margin-bottom:14px;border-radius:var(--r-ctl);border:1px solid var(--edge);background:#0d0f11;display:flex;flex-direction:column;gap:8px}
+.dl-script-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px}
+.dl-script-links{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font:500 var(--t-12) var(--mono);color:var(--dim)}
+.dl-script-links a{color:var(--cu-hi)}
+.dl-script-links a:hover{color:#9ae8d0}
+.dl-script-sep{color:var(--edge2)}
+.dl-scripts-static{margin-top:var(--s-2);padding:12px 14px}
+.dl-scripts-static.collapsed{display:none}
+.dl-scripts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.dl-scripts-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dl-scripts-grid code{padding:6px 10px;border-radius:var(--r-ctl);border:1px solid var(--edge);background:#070809;color:var(--fg);font:500 var(--t-12)/1.4 var(--mono);overflow-x:auto;white-space:nowrap}
+@media(max-width:760px){.dl-scripts-grid{grid-template-columns:minmax(0,1fr)}}
 .os-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#15181b;border-bottom:1px solid var(--edge)}
 .os-tab{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px;border:0;border-right:1px solid var(--edge);border-radius:0;background:transparent;color:var(--dim);font:700 var(--t-13) var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .os-tab:last-child{border-right:0}
@@ -608,8 +622,10 @@ channels.forEach(chan=>{
   const bay=document.querySelector('[data-dl-bay="'+chan.id+'"]');
   const toggle=document.querySelector('[data-all-toggle="'+chan.id+'"]');
   const grid=document.querySelector('[data-all-grid="'+chan.id+'"]');
+  const staticScripts=document.querySelector('[data-scripts-static]');
   if(!bay)return;
   bay.hidden=false;
+  if(staticScripts)staticScripts.classList.add('collapsed');
   if(toggle&&grid){
     toggle.hidden=false;grid.classList.add('collapsed');
     toggle.addEventListener('click',()=>{
@@ -619,6 +635,13 @@ channels.forEach(chan=>{
   }
   const detText=bay.querySelector('[data-detect-text]');
   const detDot=bay.querySelector('.dl-dot');
+  const scriptPrompt=bay.querySelector('[data-script-prompt]');
+  const scriptCmd=bay.querySelector('[data-script-cmd]');
+  const scriptView=bay.querySelector('[data-script-view]');
+  const scriptTrust=bay.querySelector('[data-script-trust]');
+  const copyScriptBtn=bay.querySelector('[data-copy-script]');
+  const shCmd=bay.dataset.shCmd||'';
+  const psCmd=bay.dataset.psCmd||'';
   const pkgRow=bay.querySelector('[data-pkg-row]');
   const pkgFile=bay.querySelector('[data-pkg-file]');
   const compat=bay.querySelector('[data-compat]');
@@ -666,6 +689,13 @@ channels.forEach(chan=>{
       const dot=t.querySelector('.os-you');
       if(dot)dot.hidden=det.os!==t.dataset.pickOs;
     });
+    if(scriptCmd){
+      const isWin=os==='windows';
+      scriptCmd.textContent=isWin?psCmd:shCmd;
+      if(scriptPrompt)scriptPrompt.textContent=isWin?'PS>':'$';
+      if(scriptView)scriptView.href=isWin?'/install.ps1':'/install.sh';
+      if(scriptTrust)scriptTrust.textContent=isWin?'Verifies SHA256SUMS · add -DryRun to preview':'Verifies SHA256SUMS · add --dry-run to preview';
+    }
     const list=chan.builds.filter(b=>b.os===os);
     const pref=pickPreferred(chan.builds,os,archHint);
     pkgRow.replaceChildren();
@@ -702,8 +732,16 @@ channels.forEach(chan=>{
   }
 
   bay.querySelectorAll('.os-tab').forEach(t=>t.addEventListener('click',()=>{
-    userPicked=true;renderOs(t.dataset.pickOs,t.dataset.pickOs===det.os?det.arch:null);
+    const picked=t.dataset.pickOs;
+    userPicked=true;renderOs(picked,picked===det.os?det.arch:null);
+    controllers.forEach(c=>{if(c.id!==chan.id)c.syncOs(picked);});
   }));
+  const openBeta=bay.querySelector('[data-open-beta]');
+  if(openBeta)openBeta.addEventListener('click',()=>{
+    const bDet=document.getElementById('beta');
+    if(bDet&&bDet.tagName==='DETAILS')bDet.open=true;
+  });
+  if(copyScriptBtn)copyScriptBtn.addEventListener('click',()=>{if(scriptCmd&&scriptCmd.textContent)copyText(scriptCmd.textContent,copyScriptBtn);});
   cta.addEventListener('click',()=>{
     if(!curBuild)return;
     ctaTitle.textContent='Downloading ✓';
@@ -714,7 +752,7 @@ channels.forEach(chan=>{
   copyShaBtn.addEventListener('click',()=>{if(curBuild)copyText(curBuild.sha256,copyShaBtn);});
 
   applyDetection(det);
-  controllers.push({applyDetection});
+  controllers.push({id:chan.id,applyDetection,syncOs:(os)=>{userPicked=true;renderOs(os,os===det.os?det.arch:null);}});
 });
 
 syncHero(det);

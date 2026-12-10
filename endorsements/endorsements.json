@@ -25,6 +25,16 @@
         "size": 57362,
         "sha256": "728dcf896f1f01ac61a8136c0af8e067245a70f07115bdf1e9d115a81b7d3192"
       },
+      "video_landscape": {
+        "file": "techfren-6XVuX1Z6ejM-landscape.mp4",
+        "size": 11010973,
+        "sha256": "035afa17c39ee77e759262afffd99fa1f60fc6521f75c83714affcd3d25de92e"
+      },
+      "poster_landscape": {
+        "file": "techfren-6XVuX1Z6ejM-landscape.webp",
+        "size": 96828,
+        "sha256": "0afc312a9d919629f9f7f7084356af5bb83ef9d027e5e4098c150a241ab08634"
+      },
       "captions": {
         "file": "techfren-6XVuX1Z6ejM.vtt",
         "size": 1712,

@@ -21,8 +21,20 @@ esc = html.escape
 MEDIA_DIR = "endorsements/media"
 
 
+PORTRAIT_MEDIA_QUERY = "(max-width: 680px), (max-width: 900px) and (orientation: portrait)"
+
+
+def item_media(item: EndorsementItem) -> list[EndorsementMedia]:
+    files = [item.video, item.poster, item.captions]
+    if item.video_landscape is not None:
+        files.append(item.video_landscape)
+    if item.poster_landscape is not None:
+        files.append(item.poster_landscape)
+    return files
+
+
 def all_media(data: EndorsementsFile) -> list[EndorsementMedia]:
-    return [m for item in data.endorsements for m in (item.video, item.poster, item.captions)]
+    return [m for item in data.endorsements for m in item_media(item)]
 
 
 def check_media(data: EndorsementsFile, root: Path) -> list[str]:
@@ -72,15 +84,40 @@ def render_quote(item: EndorsementItem) -> str:
 
 def render_video(item: EndorsementItem) -> str:
     base = f"/{MEDIA_DIR}"
+    has_dual = item.video_landscape is not None and item.poster_landscape is not None
+    vmon_cls = "vmon vmon-dual" if has_dual else "vmon"
+    if has_dual:
+        assert item.video_landscape is not None and item.poster_landscape is not None
+        land_vid = f"{base}/{esc(item.video_landscape.file)}"
+        land_poster = f"{base}/{esc(item.poster_landscape.file)}"
+        port_vid = f"{base}/{esc(item.video.file)}"
+        port_poster = f"{base}/{esc(item.poster.file)}"
+        video_attrs = (
+            f'playsinline preload="none" poster="{land_poster}" '
+            f'data-src-landscape="{land_vid}" data-poster-landscape="{land_poster}" '
+            f'data-src-portrait="{port_vid}" data-poster-portrait="{port_poster}"'
+        )
+        source_src = land_vid
+        poster_picture = (
+            '<picture class="vposter" aria-hidden="true">'
+            f'<source media="{PORTRAIT_MEDIA_QUERY}" srcset="{port_poster}">'
+            f'<img src="{land_poster}" alt="" width="1280" height="720" decoding="async">'
+            "</picture>"
+        )
+    else:
+        video_attrs = f'playsinline preload="none" poster="{base}/{esc(item.poster.file)}"'
+        source_src = f"{base}/{esc(item.video.file)}"
+        poster_picture = ""
     return (
-        '<figure class="vmon">'
+        f'<figure class="{vmon_cls}">'
         f'<div class="bar"><span class="tally" aria-hidden="true"></span><span>{esc(item.monitor_title)}</span>'
         f'<span class="dur">{esc(item.duration)}</span></div>'
         '<div class="vframe" data-video-box>'
-        f'<video playsinline preload="none" poster="{base}/{esc(item.poster.file)}">'
-        f'<source src="{base}/{esc(item.video.file)}" type="video/mp4">'
+        f"<video {video_attrs}>"
+        f'<source src="{source_src}" type="video/mp4">'
         f'<track kind="captions" src="{base}/{esc(item.captions.file)}" srclang="en" label="English">'
         "</video>"
+        f"{poster_picture}"
         f'<button type="button" class="vplay" aria-label="Play {esc(item.creator)} endorsement video ({esc(item.duration)})">'
         '<span class="pbtn"><i aria-hidden="true">▶</i>Watch</span>'
         "</button>"

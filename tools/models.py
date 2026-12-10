@@ -238,6 +238,8 @@ class EndorsementItem(Ours):
     quote: str
     video: EndorsementMedia
     poster: EndorsementMedia
+    video_landscape: EndorsementMedia | None = None
+    poster_landscape: EndorsementMedia | None = None
     captions: EndorsementMedia
     receipts: list[EndorsementReceipt]
     highlights: list[EndorsementHighlight]

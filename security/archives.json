@@ -24,7 +24,8 @@
         "GHSA-c2vc-wwm8-6gx9"
       ],
       "reclassified": 41,
-      "reclassified_on": "2026-12-10"
+      "reclassified_on": "2026-12-10",
+      "sent_upstream": "2026-12-10"
     }
   ]
 }

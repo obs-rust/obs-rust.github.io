@@ -12,8 +12,17 @@
       "advisories": 46,
       "with_fix": 15,
       "closed_left_out": 1,
-      "severity": {"critical": 0, "high": 5, "medium": 19, "low": 22},
-      "published_ids": ["GHSA-rjwf-j53r-47qr"]
+      "severity": {
+        "critical": 0,
+        "high": 5,
+        "medium": 19,
+        "low": 22
+      },
+      "published_ids": [
+        "GHSA-rjwf-j53r-47qr"
+      ],
+      "reclassified": 41,
+      "reclassified_on": "2026-12-10"
     }
   ]
 }

@@ -169,10 +169,14 @@ class DisclosureArchive(Ours):
     closed_left_out: int = Field(ge=0)
     severity: SeverityCounts
     published_ids: list[str] = []
+    # Advisories in this archive later judged not to be vulnerabilities under SECURITY.md and moved to public
+    # bug issues (maintainer, 2026-12-10). Their ids may be named: they are public issues now.
+    reclassified: int = Field(default=0, ge=0)
+    reclassified_on: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
     @property
     def embargoed(self) -> int:
-        return self.advisories - len(self.published_ids)
+        return self.advisories - len(self.published_ids) - self.reclassified
 
 
 class DisclosureArchives(Ours):
@@ -896,6 +900,7 @@ class SecurityPage:
     sec_shared: int
     sec_with_fix: int
     sec_published: int
+    sec_reclassified: int
     sec_closed: int
     sec_cutoff: str
     sec_pipeline: str

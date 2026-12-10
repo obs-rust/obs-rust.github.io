@@ -49,7 +49,7 @@
 @media(max-width:560px){.sevlegend{grid-template-columns:repeat(2,minmax(0,1fr))}.big b{font-size:var(--t-72)}}
 
 /* pipeline: five stations on one rail */
-.pipe{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:var(--s-5);border:1px solid var(--edge);border-radius:var(--r-plate);background:linear-gradient(180deg,var(--plate2),var(--plate));overflow:hidden}
+.pipe{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:var(--s-5);border:1px solid var(--edge);border-radius:var(--r-plate);background:linear-gradient(180deg,var(--plate2),var(--plate));overflow:hidden}
 .stn{position:relative;display:grid;grid-template-areas:"k" "nm" "n" "c";align-content:start;gap:4px;padding:var(--s-3);border-left:1px solid var(--edge);max-width:none}
 .stn:first-child{border-left:0}
 .stn::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--edge2)}
@@ -172,13 +172,13 @@
       <div>
         <span class="eyebrow">Security · coordinated disclosure</span>
         <h1>Security <em>tracker</em></h1>
-        <p class="lede">Vulnerabilities in obs-rust are reported privately, fixed under embargo and shared with the OBS Project in encrypted archives before they are published.</p>
+        <p class="lede">A vulnerability is a bug an anonymous party on the network can exploit with no prior access: a stream key sent in plain text, TLS that does not verify, an unauthenticated public endpoint. Only those are reported privately, fixed under embargo and shared with the OBS Project, one at a time.</p>
         <div class="actions">
           <a class="btn primary" href="{{sec_report_url}}">Report a vulnerability</a>
           <a class="btn ghost" href="{{sec_policy_url}}">Policy</a>
           <a class="btn ghost" href="#archives">Archives ↓</a>
         </div>
-        <p class="fine">A bug reachable only from trusted local input (your own settings, plugins or scripts) is low risk: open a normal public issue for it. Anything a remote party can reach, or that leaks credentials, goes to a private advisory.</p>
+        <p class="fine">Anything that needs access the attacker should not already have &mdash; your own files, scene collections, plugins or scripts, an authenticated obs-websocket client, another account on the same machine &mdash; is an ordinary bug: open a normal public issue for it.</p>
       </div>
       <div class="board plate" data-object role="region" aria-labelledby="board-h">
         <div class="hazard" aria-hidden="true"></div>
@@ -186,6 +186,7 @@
         <div class="big"><b>{{sec_shared}}</b><span>advisories in encrypted<br>disclosure archives</span></div>
         <div class="chips">
           <p class="chip emb"><b>{{sec_embargoed}}</b><span>embargoed – private until coordinated publication</span></p>
+          <p class="chip"><b>{{sec_reclassified}}</b><span>reclassified as ordinary bugs, now public issues</span></p>
           <p class="chip pub"><b>{{sec_published}}</b><span>published, listed in full below</span></p>
         </div>
         <div class="sevwrap">{{sec_severity}}</div>
@@ -209,7 +210,7 @@
   <div class="wrap">
     <span class="eyebrow">Encrypted · numbered · hashed</span>
     <h2>Disclosure <em>archives</em></h2>
-    <p class="sub">Each archive holds one PDF per embargoed advisory, with its proposed fix, for the OBS Project. The zips are public; the password is not: it is kept in <code>README.md</code> of the private repository <code>obs-rust/obs-security-upstream-review</code>, open only to invited reviewers.</p>
+    <p class="sub">Archive 001 was the only batch. On 2026-12-10 the policy changed: most of its advisories were not vulnerabilities and are now public bug issues, and new advisories go to the OBS Project one at a time. The archive stays here, unchanged, as the record of what was sent. It holds one PDF per advisory, with its proposed fix. The zips are public; the password is not: it is kept in <code>README.md</code> of the private repository <code>obs-rust/obs-security-upstream-review</code>, open only to invited reviewers.</p>
     <div class="arch">
       <ol class="tl" aria-label="Timeline">{{sec_timeline}}</ol>
       <div>{{sec_archives}}</div>

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -26,7 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 EXPECTED = ["index.html", "404.html", "websocket/index.html", "examples/index.html", "ai/index.html",
             "mcp/index.html", "llms.txt", "llms-ctx.txt", "llms-full.txt", "ai/corpus.json",
             "websocket/protocol.json", "mcp/schema.json", "mcp/server.json", "mcp/index.md",
-            "sitemap.xml", "robots.txt", "CNAME", "security/index.html", "security/advisories.json"]
+            "sitemap.xml", "robots.txt", "CNAME", "security/index.html", "security/advisories.json",
+            "install.sh", "install.ps1"]
 BUDGET_KB = {"llms-ctx.txt": 300, "assets/fonts": 160, "index.html": 120}
 # Words in the home copy that contain digits but are names, not figures.
 DIGIT_OK = {"v5", "10m", "10-minute", "c++", "404", "sha256sums"}
@@ -240,6 +242,7 @@ def main() -> int:
     errs.extend(check_security(site))
     errs.extend(check_endorsements(site))
     errs.extend(check_downloads_picker(site))
+    errs.extend(check_install_scripts(site))
 
     # agent router and manifest (DESIGN.md P0 #2)
     llms_text = (site / "llms.txt").read_text()
@@ -447,7 +450,7 @@ def check_replay(site: Path) -> list[str]:
 
 
 GHSA = re.compile(r"GHSA(?:-[23456789cfghjmpqrvwx]{4}){3}", re.I)
-TEXT_SUFFIXES = {".html", ".txt", ".md", ".json", ".jsonl", ".xml", ".css", ".js"}
+TEXT_SUFFIXES = {".html", ".txt", ".md", ".json", ".jsonl", ".xml", ".css", ".js", ".sh", ".ps1"}
 SECRET_NAME = re.compile(r"(?:^|[._-])(?:pass|password|passwd|pwd|secret|key)(?:$|[._-])|\.(?:pass|pwd|key|pem)$", re.I)
 SECRET_TEXT = re.compile(r"\b(?:pass(?:word|phrase)?|pwd)\b\s*(?::|=|\bis\b)\s*[`'\"]?[A-Za-z0-9+/!#$%&*@^_~-]{8,}", re.I)
 PRIVATE_NAMES = re.compile(r"(?:^|/)(?:README|manifest)[^/]*$|\.(?:pdf|patch)$", re.I)
@@ -570,6 +573,57 @@ def check_downloads_picker(site: Path) -> list[str]:
                 errs.append(f"index.html: dl-data {ch.id} build {b.filename} missing from static download cards")
     if 'id="hero-dl"' not in static:
         errs.append('index.html: missing hero download CTA (#hero-dl)')
+    return errs
+
+
+SH_ONELINER = "curl -fsSL https://obs-rust.com/install.sh | sh"
+PS_ONELINER = "irm https://obs-rust.com/install.ps1 | iex"
+
+
+def check_install_scripts(site: Path) -> list[str]:
+    """Verify /install.sh and /install.ps1 ship cleanly, pass syntax/ASCII hygiene, and match site copy."""
+    errs: list[str] = []
+    sh_path = site / "install.sh"
+    ps_path = site / "install.ps1"
+    if not sh_path.is_file() or not ps_path.is_file():
+        return ["installers: /install.sh or /install.ps1 is missing from built site"]
+
+    sh_raw = sh_path.read_bytes()
+    if not sh_raw.startswith(b"#!/bin/sh\n"):
+        errs.append("install.sh: must start with LF #!/bin/sh")
+    if b"\r" in sh_raw:
+        errs.append("install.sh: contains CR bytes (must be LF-only)")
+    sh_text = sh_raw.decode("utf-8", errors="replace")
+    if SH_ONELINER not in sh_text:
+        errs.append(f"install.sh: header does not document {SH_ONELINER!r}")
+    sh_check = subprocess.run(["sh", "-n", str(sh_path)], capture_output=True, text=True)
+    if sh_check.returncode != 0:
+        errs.append(f"install.sh: sh -n failed: {sh_check.stderr.strip()}")
+
+    ps_raw = ps_path.read_bytes()
+    try:
+        ps_text = ps_raw.decode("ascii")
+    except UnicodeDecodeError as e:
+        errs.append(f"install.ps1: non-ASCII byte at offset {e.start} (breaks Windows PowerShell 5.1)")
+        ps_text = ps_raw.decode("utf-8", errors="replace")
+    if PS_ONELINER not in ps_text:
+        errs.append(f"install.ps1: header does not document {PS_ONELINER!r}")
+    if "Set-StrictMode" not in ps_text or "$ErrorActionPreference = 'Stop'" not in ps_text:
+        errs.append("install.ps1: missing Set-StrictMode or $ErrorActionPreference = 'Stop'")
+    for line in ps_text.splitlines():
+        s = line.strip()
+        if not s.startswith("#") and re.match(r"(?i)^exit(\s+\d+)?$", s):
+            errs.append(f"install.ps1: bare exit ({s!r}) closes caller PowerShell under irm | iex")
+            break
+
+    home = (site / "index.html").read_text() if (site / "index.html").is_file() else ""
+    dl_md = (site / "ai/docs/site-download.md").read_text() if (site / "ai/docs/site-download.md").is_file() else ""
+    for label, doc in (("index.html", home), ("site-download.md", dl_md)):
+        for cmd in (SH_ONELINER, PS_ONELINER):
+            if cmd not in doc:
+                errs.append(f"{label}: missing script installer command {cmd!r}")
+    if 'data-script-cmd' not in home or 'href="/install.sh"' not in home or 'href="/install.ps1"' not in home:
+        errs.append("index.html: dual-mode script installer UI or /install.{sh,ps1} links missing")
     return errs
 
 

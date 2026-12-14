@@ -1035,6 +1035,7 @@ FOOTER = """<footer class="site"><div class="wrap">
 <li><a href="https://github.com/obs-rust/obs-studio/releases">Releases</a></li>
 <li><a href="https://github.com/obs-rust/obs-studio/blob/master/docs/features.md">Features ledger</a></li>
 <li><a href="https://github.com/obs-rust/constitution/blob/main/CONSTITUTION.md">Constitution</a></li>
+<li><a href="/privacy/">YouTube privacy policy</a></li>
 <li><a href="/security/">Security &amp; disclosure</a></li></ul></div>
 <div><h2>Build</h2><ul>
 <li><a href="/websocket/">WebSocket API</a></li><li><a href="/mcp/">MCP server</a></li><li><a href="/examples/">Examples</a></li>

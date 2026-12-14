@@ -134,6 +134,12 @@ def repo_stats(offline: bool) -> tuple[RepoStats, GhRelease | None, list[GhRelea
     repo = cached("repo.json", offline, lambda: gh(f"repos/{REPO}"), GhRepo.model_validate_json)
     rels = cached("releases.json", offline, lambda: gh(f"repos/{REPO}/releases?per_page=20"),
                   GhReleases.model_validate_json).root
+    # Frequent beta releases can push the stable tag off the first page.
+    if not any(r.tag_name.startswith("obs-studio-rust-v") and not r.prerelease for r in rels):
+        stable = cached("stable-release.json", offline, lambda: gh(f"repos/{REPO}/releases/latest"),
+                        GhRelease.model_validate_json)
+        if stable.tag_name.startswith("obs-studio-rust-v") and not stable.prerelease:
+            rels.append(stable)
     # pin the figure: resolve the leaderboard branch to a commit, then read conversion.json at that commit
     lb = cached("leaderboard-commit.json", offline, lambda: gh(f"repos/{REPO}/commits/leaderboard"),
                 GhCommitRef.model_validate_json)

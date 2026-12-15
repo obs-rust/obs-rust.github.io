@@ -315,6 +315,9 @@ def check_one_system(site: Path) -> list[str]:
 CARD = "assets/social-card.png"
 SHOT = re.compile(r'<img src="/assets/gpu-usage-label-hw\.png"[^>]*>\s*<img class="i2" src="/assets/gpu-usage-label-sw\.png"'
                   r'.*?href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/gpu-status\.md#L\d+"', re.S)
+INSPECTOR_SHOT = re.compile(
+    r'<img src="/assets/gpu-inspector-dialog\.png"[^>]*>.*?<img src="/assets/gpu-flame-graph\.png"[^>]*>'
+    r'.*?href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/gpu-status\.md#L\d+"', re.S)
 
 
 def png_size(data: bytes) -> tuple[int, int]:
@@ -329,7 +332,7 @@ def check_finish(site: Path) -> list[str]:
     asset referenced, and motion only as §6 allows (one transition rule, at most 3 @keyframes, 1 repeating)."""
     errs: list[str] = []
     home = (site / "index.html").read_text() if (site / "index.html").is_file() else ""
-    for name in ("gpu-usage-label-hw.png", "gpu-usage-label-sw.png"):
+    for name in ("gpu-usage-label-hw.png", "gpu-usage-label-sw.png", "gpu-inspector-dialog.png", "gpu-flame-graph.png"):
         shot = site / "assets" / name
         if not shot.is_file() or shot.stat().st_size > 120_000:
             errs.append(f"assets/{name} missing or over 120 KB")
@@ -337,6 +340,8 @@ def check_finish(site: Path) -> list[str]:
         errs.append("index.html: a picture on / is labelled a mockup; D1 wants captures of the running program")
     if not SHOT.search(home):
         errs.append("index.html: the GPU status captures lack their receipt pinned to a commit and line")
+    if not INSPECTOR_SHOT.search(home):
+        errs.append("index.html: the Multi-GPU Inspector / Flame Graph captures lack their receipt pinned to a commit and line")
     card = site / CARD
     data = card.read_bytes() if card.is_file() else b""
     if png_size(data) != (1200, 630) or len(data) > 200_000:

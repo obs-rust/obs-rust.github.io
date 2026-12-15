@@ -881,6 +881,26 @@ class LedgerPicture:
 
 
 @dataclass(frozen=True, slots=True)
+class GpuInspectorShowcase:
+    """Real RTX 2080 Ti captures of the Multi-GPU Inspector dialog and expanded Live GPU Flame Graph."""
+
+    inspector_src: str
+    inspector_w: int
+    inspector_h: int
+    inspector_alt: str
+    flame_src: str
+    flame_w: int
+    flame_h: int
+    flame_alt: str
+    inspector_intro: str
+    inspector_name: str
+    inspector_desc: str
+    inspector_platforms: str
+    inspector_date: str
+    inspector_href: str
+
+
+@dataclass(frozen=True, slots=True)
 class SocialCard:
     """The generated og:image: a PNG of exactly width x height, at most max_bytes."""
 
@@ -948,6 +968,7 @@ class PageContext:
     mcp: McpStats
     hero: HeroImage
     gpu: LedgerPicture
+    gpu_inspector: GpuInspectorShowcase
     release_tag: str
     release_name: str
     release_url: str

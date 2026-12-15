@@ -48,6 +48,7 @@ import sitedocs  # noqa: E402
 from models import (ReplayFile, ReplayInline, ReplayPage, ReplayRow, WsEventMessage, WsHello,  # noqa: E402
                     WsIdentified, WsIdentify, WsResponseMessage)
 from models import (  # noqa: E402
+    GpuInspectorShowcase,
     Channel,
     Limit,
     Checksums,
@@ -211,6 +212,8 @@ def hero_image(obs: Path, out: Path) -> HeroImage:
 GPU_DOC = "docs/gpu-status.md"
 GPU_SHOTS = ("docs/images/gpu-usage-label-hw.png", "docs/images/gpu-usage-label-sw.png")
 GPU_FEATURE = "GPU acceleration light"
+GPU_INSPECTOR_SHOTS = ("docs/images/gpu-inspector-dialog.png", "docs/images/gpu-flame-graph.png")
+GPU_INSPECTOR_FEATURE = "Multi-GPU Inspector & Live GPU Flame Graph"
 CARD_PATH, CARD_W, CARD_H, CARD_MAX_BYTES = "/assets/social-card.png", 1200, 630, 200_000
 
 
@@ -247,6 +250,46 @@ def ledger_picture(obs: Path, out: Path, feats: list[Feature], obs_sha: str) -> 
                          gpu_intro=esc(intro_text), gpu_name=md_inline(entry.name.rstrip(".")), gpu_desc=first,
                          gpu_area=esc(entry.area), gpu_platforms=esc(entry.platforms), gpu_date=esc(entry.date),
                          gpu_href=f"https://github.com/{REPO}/blob/{obs_sha}/{GPU_DOC}#L{first_line}")
+
+
+def gpu_inspector_showcase(obs: Path, out: Path, feats: list[Feature], obs_sha: str) -> GpuInspectorShowcase:
+    """Real captures of the Multi-GPU Inspector dialog and expanded Live GPU Flame Graph from docs/gpu-status.md."""
+    from PIL import Image
+
+    doc = (obs / GPU_DOC).read_text()
+    entry = next((f for f in feats if f.name.rstrip(".") == GPU_INSPECTOR_FEATURE), None)
+    if entry is None:
+        raise SystemExit(f"gpu-inspector: the features ledger has no entry named {GPU_INSPECTOR_FEATURE!r}")
+    shots: list[tuple[str, int, int, str]] = []
+    for rel in GPU_INSPECTOR_SHOTS:
+        src = obs / rel
+        if not src.is_file():
+            raise SystemExit(f"gpu-inspector: {rel} missing from the obs-studio checkout (sparse path?)")
+        m = re.search(r"^!\[([^\]]+)\]\(" + re.escape(rel.removeprefix("docs/")) + r"\)$", doc, re.M)
+        if m is None:
+            raise SystemExit(f"gpu-inspector: {GPU_DOC} no longer shows {rel}")
+        dest = out / "assets" / Path(rel).name
+        shutil.copyfile(src, dest)
+        with Image.open(src) as im:
+            w, h = im.size
+        shots.append((f"/assets/{dest.name}", w, h, esc(m[1])))
+    heading = re.search(r"^## Multi-GPU Inspector & Live GPU Flame Graph\b.*$", doc, re.M)
+    if heading is None:
+        raise SystemExit(f"gpu-inspector: {GPU_DOC} missing Multi-GPU Inspector heading")
+    lead = re.search(r"\n(On Linux with an NVIDIA[^\n]*\n[^\n]*\n[^\n]*:)\n", doc)
+    if lead is None:
+        raise SystemExit(f"gpu-inspector: {GPU_DOC} missing RTX 2080 Ti capture intro")
+    intro_text = " ".join(lead[1].split()).removesuffix(":") + "."
+    first_line = doc.count("\n", 0, heading.start()) + 1
+    first = re.split(r"(?<=[.)])\s+(?=[A-Z])", md_inline(entry.desc), maxsplit=1)[0]
+    (s1, w1, h1, a1), (s2, w2, h2, a2) = shots
+    return GpuInspectorShowcase(
+        inspector_src=s1, inspector_w=w1, inspector_h=h1, inspector_alt=a1,
+        flame_src=s2, flame_w=w2, flame_h=h2, flame_alt=a2,
+        inspector_intro=esc(intro_text),
+        inspector_name=md_inline(entry.name.rstrip(".")), inspector_desc=first,
+        inspector_platforms=esc(entry.platforms), inspector_date=esc(entry.date),
+        inspector_href=f"https://github.com/{REPO}/blob/{obs_sha}/{GPU_DOC}#L{first_line}")
 
 
 def social_card(obs: Path, out: Path, stats: RepoStats) -> SocialCard:
@@ -1164,6 +1207,7 @@ def main() -> None:
     chans = channels(rels_all, a.offline)
     ledger = parse_ledger((obs / "docs/features.md").read_text())
     gpu_img = ledger_picture(obs, out, ledger.features, obs_sha)
+    gpu_insp = gpu_inspector_showcase(obs, out, ledger.features, obs_sha)
     social_card(obs, out, stats)
 
     # corpus
@@ -1314,7 +1358,7 @@ def main() -> None:
         EndorsementsFile.model_validate_json((ROOT / "endorsements" / "endorsements.json").read_bytes()),
         ROOT, out, len(surface.tools))
     ctx = PageContext(
-        stats=stats, security=security, endorsement=endorsement, nightly=nightly_page(chans), mcp=mstats, hero=hero_img, gpu=gpu_img,
+        stats=stats, security=security, endorsement=endorsement, nightly=nightly_page(chans), mcp=mstats, hero=hero_img, gpu=gpu_img, gpu_inspector=gpu_insp,
         release_tag=esc(rel.tag_name) if rel else "—",
         release_name=esc(rel.name or rel.tag_name) if rel else "releases",
         release_url=esc(rel.html_url) if rel else f"https://github.com/{REPO}/releases",

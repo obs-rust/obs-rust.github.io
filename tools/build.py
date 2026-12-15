@@ -76,6 +76,7 @@ from models import (  # noqa: E402
     GhRepo,
     Ledger,
     LedgerItem,
+    NightlyPage,
     PageContext,
     RepoStats,
     WsField,
@@ -304,7 +305,7 @@ def channels(rels: list[GhRelease], offline: bool) -> list[Channel]:
     ours = [x for x in rels if x.tag_name.startswith("obs-studio-rust-v")]
     picks = [("Stable", "Recommended. The newest release that is not a prerelease.",
               next((x for x in ours if not x.prerelease), None)),
-             ("Beta", "Newest build from master: the latest fixes, less testing.",
+             ("Beta", "Daily nightly build from master (09:00 UTC): the latest fixes and performance work, less testing.",
               next((x for x in ours if x.prerelease), None))]
     out: list[Channel] = []
     for name, note, rel in picks:
@@ -453,7 +454,7 @@ def render_download_bay(ch: Channel) -> str:
     is_beta = cid == "beta"
     sh_cmd = "curl -fsSL https://obs-rust.com/install.sh | sh -s -- --beta" if is_beta else "curl -fsSL https://obs-rust.com/install.sh | sh"
     ps_cmd = "& ([scriptblock]::Create((irm https://obs-rust.com/install.ps1))) -Beta" if is_beta else "irm https://obs-rust.com/install.ps1 | iex"
-    chan_jump = ' <a class="dl-chan-jump" href="#beta" data-open-beta>Need Beta / MSI? ↓</a>' if not is_beta else ""
+    chan_jump = ' <a class="dl-chan-jump" href="#beta" data-open-beta>Nightly / Beta builds ↓</a>' if not is_beta else ""
     tabs = "".join(
         f'<button type="button" class="os-tab" data-pick-os="{g.os_key}" aria-pressed="false">'
         f'{OS_ICONS[g.os_key]}<span>{g.os_name}</span><i class="os-you" aria-hidden="true" hidden></i></button>'
@@ -518,26 +519,59 @@ def render_download_bay(ch: Channel) -> str:
     )
 
 
+def render_channel_cards(ch: Channel) -> tuple[str, int]:
+    """Render verified per-OS download cards with full SHA-256 checksums for one channel."""
+    cards: list[str] = []
+    n_files = 0
+    for group in DL_GROUPS:
+        group_items = channel_assets(ch, group)
+        n_files += len(group_items)
+        items = "".join(
+            f'<li><a href="{esc(asset.browser_download_url)}">{esc(opt.label)}'
+            f'<span>{human_size(asset.size)}</span></a>'
+            f'<code class="sha" title="SHA-256 of {esc(asset.name)}">{digest}</code></li>'
+            for opt, asset, digest in group_items)
+        cards.append(f'<div class="plate card" data-os="{group.os_key}"><span class="tag">{esc(group.arch)}</span>'
+                     f'<div class="os">{group.os_name}</div><ul>{items}</ul>'
+                     f'<p class="verify">Verify: <code>{esc(VERIFY[group.os_name])}</code> must equal the SHA-256.</p></div>')
+    return "".join(cards), n_files
+
+
+def nightly_page(chans: list[Channel]) -> NightlyPage:
+    """Latest daily nightly (Beta) metadata and verified package cards for / and /nightly/."""
+    beta = next((c for c in chans if c.name == "Beta"), None)
+    if beta is None:
+        raise SystemExit("nightly: no beta obs-studio-rust-v* release")
+    cards_html, _ = render_channel_cards(beta)
+    return NightlyPage(
+        beta_tag=esc(beta.rel.tag_name),
+        beta_version=esc(beta.rel.tag_name.removeprefix("obs-studio-rust-")),
+        beta_name=esc(beta.rel.name or beta.rel.tag_name),
+        beta_date=esc((beta.rel.published_at or "")[:10]),
+        beta_url=esc(beta.rel.html_url),
+        continuous_url=f"https://github.com/{REPO}/releases/tag/continuous",
+        nightly_cards=cards_html,
+    )
+
+
+def render_release_line(chans: list[Channel]) -> str:
+    """Concise Stable / Nightly (Beta) release strip in the hero."""
+    parts: list[str] = []
+    for c in chans:
+        label = "Nightly (Beta)" if c.name == "Beta" else c.name
+        parts.append(f'{label}: <a href="{esc(c.rel.html_url)}">{esc(c.rel.name or c.rel.tag_name)}</a>')
+    return " · ".join(parts)
+
+
 def render_downloads(chans: list[Channel]) -> str:
     out: list[str] = []
     for ch in chans:
-        cards: list[str] = []
-        n_files = 0
-        for group in DL_GROUPS:
-            group_items = channel_assets(ch, group)
-            n_files += len(group_items)
-            items = "".join(
-                f'<li><a href="{esc(asset.browser_download_url)}">{esc(opt.label)}'
-                f'<span>{human_size(asset.size)}</span></a>'
-                f'<code class="sha" title="SHA-256 of {esc(asset.name)}">{digest}</code></li>'
-                for opt, asset, digest in group_items)
-            cards.append(f'<div class="plate card" data-os="{group.os_key}"><span class="tag">{esc(group.arch)}</span>'
-                         f'<div class="os">{group.os_name}</div><ul>{items}</ul>'
-                         f'<p class="verify">Verify: <code>{esc(VERIFY[group.os_name])}</code> must equal the SHA-256.</p></div>')
+        cards_html, n_files = render_channel_cards(ch)
         date = (ch.rel.published_at or "")[:10]
-        title = (f'<b>{ch.name}</b> <a href="{esc(ch.rel.html_url)}">{esc(ch.rel.name or ch.rel.tag_name)}</a> '
-                 f'<span>{date}</span>')
         cid = ch.name.lower()
+        nightly_badge = ' <span class="tag haz">Daily nightly</span>' if cid == "beta" else ""
+        title = (f'<b>{ch.name}</b>{nightly_badge} <a href="{esc(ch.rel.html_url)}">{esc(ch.rel.name or ch.rel.tag_name)}</a> '
+                 f'<span>{date}</span>')
         bay = render_download_bay(ch)
         toggle = (f'<button type="button" class="dl-all-toggle" data-all-toggle="{cid}" aria-expanded="false" hidden>'
                   f'<span class="twisty" aria-hidden="true">▸</span> '
@@ -552,11 +586,11 @@ def render_downloads(chans: list[Channel]) -> str:
             '</div></div>'
         ) if cid == "stable" else ""
         body = (f'<p class="muted">{esc(ch.note)}</p>{bay}{static_scripts}{toggle}'
-                f'<div class="grid g3 dl" data-all-grid="{cid}">{"".join(cards)}</div>')
+                f'<div class="grid g3 dl" data-all-grid="{cid}">{cards_html}</div>')
         if ch.name == "Stable":
             out.append(f'<div class="chan" id="{cid}"><h3>{title}</h3>{body}</div>')
         else:  # only the stable files stay open; the others are one click away and present with JS off
-            out.append(f'<details class="chan" id="{cid}"><summary><h3>{title}</h3></summary>{body}</details>')
+            out.append(f'<span id="nightly"></span><details class="chan" id="{cid}"><summary><h3>{title}</h3></summary>{body}</details>')
     return "".join(out)
 
 
@@ -1039,6 +1073,7 @@ FOOTER = """<footer class="site"><div class="wrap">
 <div><h2>Project</h2><ul>
 <li><a href="https://github.com/obs-rust/obs-studio">obs-studio</a></li>
 <li><a href="https://github.com/obs-rust/obs-studio/releases">Releases</a></li>
+<li><a href="/nightly/">Nightly releases</a></li>
 <li><a href="https://github.com/obs-rust/obs-studio/blob/master/docs/features.md">Features ledger</a></li>
 <li><a href="https://github.com/obs-rust/constitution/blob/main/CONSTITUTION.md">Constitution</a></li>
 <li><a href="/privacy/">YouTube privacy policy</a></li>
@@ -1251,6 +1286,8 @@ def main() -> None:
             "with a live console",
             f"- [Examples]({SITE}/examples/): Rust, Python, JS and raw-socket clients, batch requests, scripts, plugins"],
         "Install and use": [
+            f"- [Nightly releases]({SITE}/nightly/): daily Beta builds from master (09:00 UTC), terminal installers, "
+            "SHA-256 checksums, and rolling continuous Linux AppImage",
             f"- [Security tracker]({SITE}/security/): how to report a vulnerability, coordinated disclosure with the "
             "OBS Project, encrypted disclosure archives with their SHA-256, and the published advisories"],
     }
@@ -1277,7 +1314,7 @@ def main() -> None:
         EndorsementsFile.model_validate_json((ROOT / "endorsements" / "endorsements.json").read_bytes()),
         ROOT, out, len(surface.tools))
     ctx = PageContext(
-        stats=stats, security=security, endorsement=endorsement, mcp=mstats, hero=hero_img, gpu=gpu_img,
+        stats=stats, security=security, endorsement=endorsement, nightly=nightly_page(chans), mcp=mstats, hero=hero_img, gpu=gpu_img,
         release_tag=esc(rel.tag_name) if rel else "—",
         release_name=esc(rel.name or rel.tag_name) if rel else "releases",
         release_url=esc(rel.html_url) if rel else f"https://github.com/{REPO}/releases",
@@ -1285,8 +1322,7 @@ def main() -> None:
         downloads=render_downloads(chans),
         downloads_json=downloads_inline(chans),
         cta_version=esc(chans[0].rel.tag_name.removeprefix("obs-studio-rust-")),
-        release_line=" · ".join(f'{c.name}: <a href="{esc(c.rel.html_url)}">{esc(c.rel.name or c.rel.tag_name)}</a>'
-                                for c in chans),
+        release_line=render_release_line(chans),
         limits=render_limits((obs / "README.md").read_text(), obs_sha),
         feature_cards=render_feature_cards(ledger.features),
         n_features=len(ledger.features), n_fixed=len(ledger.fixed),

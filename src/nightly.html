@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{head:Nightly releases — OBS Studio Rust|Daily nightly (Beta) builds of OBS Studio Rust from master (09:00 UTC), with verified SHA-256 checksums, terminal installers, and rolling continuous Linux AppImage.}}
+<style>
+.nightly-head{padding-bottom:var(--s-4);border-bottom:1px solid var(--edge)}
+.caution{margin-top:var(--s-3);padding:12px 14px;border:1px solid rgba(242,183,5,.5);border-left:4px solid var(--haz);border-radius:var(--r-ctl);background:rgba(242,183,5,.06);font-size:var(--t-ui)}
+.caution b{color:var(--haz);font:700 var(--t-label) var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-right:8px}
+.btn.haz-cta{border-color:rgba(242,183,5,.7);background:linear-gradient(180deg,#2c3034,#1a1d20);color:var(--haz);box-shadow:inset 0 0 0 1px rgba(242,183,5,.25)}
+.btn.haz-cta:hover{border-color:var(--haz);color:#ffd866;background:linear-gradient(180deg,#33383d,#1e2226)}
+.nightly-meta{margin-top:var(--s-2);font:500 var(--t-13) var(--mono);color:var(--dim);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.scripts{margin-top:var(--s-3);padding:var(--s-3)}
+.scripts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2) var(--s-3)}
+.scripts-grid>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.scripts-grid code{display:block;padding:8px 12px;border-radius:var(--r-ctl);border:1px solid var(--edge);background:#070809;color:var(--fg);font:500 var(--t-13)/1.45 var(--mono);overflow-x:auto;white-space:nowrap}
+@media(max-width:760px){.scripts-grid{grid-template-columns:minmax(0,1fr)}}
+.dl{margin-top:var(--s-2)}
+.dl .card{padding:var(--s-3)}
+.dl .os{font:800 var(--t-30) var(--stencil);text-transform:uppercase}
+.dl ul{list-style:none;display:grid;gap:6px;margin-top:6px}
+.dl ul a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--edge);border-radius:var(--r-ctl);font:500 var(--t-13) var(--mono);color:var(--fg2)}
+.dl ul a:hover{border-color:var(--haz);color:var(--fg)}
+.dl ul a span{color:var(--dim)}
+.dl .sha{display:block;margin:4px 2px 8px;font:500 var(--t-12)/1.4 var(--mono);color:var(--dim);word-break:break-all;user-select:all;background:none;border:0;padding:0}
+.dl .verify{margin-top:10px;font-size:var(--t-13);color:var(--dim)}
+.cont{margin-top:var(--s-2);padding:var(--s-3);display:flex;flex-direction:column;gap:10px}
+.cont p{font-size:var(--t-ui);color:var(--fg2)}
+</style>
+</head>
+<body>
+{{nav:download}}
+<main id="main">
+<section class="start"><div class="wrap nightly-head">
+  <span class="eyebrow">OBS Studio Rust · Daily nightly ({{beta_version}})</span>
+  <h1>Nightly <em>releases</em></h1>
+  <p class="lede">Automated daily builds from <code>master</code>, published at 09:00 UTC as the Beta pre-release channel. Installs beside upstream OBS and Stable with its own config folder.</p>
+  <p class="caution"><b>Nightly</b> Pre-release builds carry the latest fixes and performance work with less testing. For production streams, use the <a href="/#download">Stable release</a>.</p>
+  <div class="actions">
+    <a class="btn haz-cta" href="{{beta_url}}">Latest nightly on GitHub ({{beta_version}}) →</a>
+    <a class="btn" href="/#nightly">Interactive platform picker</a>
+    <a class="btn ghost" href="https://github.com/obs-rust/obs-studio/releases">All releases</a>
+  </div>
+  <div class="nightly-meta">
+    <span class="tag haz">Beta · Nightly</span>
+    <span>Tag <code>{{beta_tag}}</code></span>
+    <span>Published {{beta_date}}</span>
+    <a href="{{beta_url}}">Release notes &amp; SHA256SUMS</a>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <span class="eyebrow">Terminal installers</span>
+  <h2>Quick install <em>(nightly)</em></h2>
+  <p class="muted aside">Both scripts fetch <code>SHA256SUMS</code> first and verify SHA-256 before installing. Add <code>--dry-run</code> or <code>-DryRun</code> to preview.</p>
+  <div class="plate scripts" data-object>
+    <div class="scripts-grid">
+      <div>
+        <span class="label">macOS &amp; Linux (<a href="/install.sh">install.sh</a>)</span>
+        <code>curl -fsSL https://obs-rust.com/install.sh | sh -s -- --beta</code>
+      </div>
+      <div>
+        <span class="label">Windows PowerShell (<a href="/install.ps1">install.ps1</a>)</span>
+        <code>&amp; ([scriptblock]::Create((irm https://obs-rust.com/install.ps1))) -Beta</code>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="packages"><div class="wrap">
+  <span class="eyebrow">Verified packages · {{beta_date}}</span>
+  <h2>Latest nightly <em>downloads</em></h2>
+  <p class="muted aside">Release <a href="{{beta_url}}">{{beta_name}}</a> (<code>{{beta_tag}}</code>). Every file below carries the SHA-256 from its published <code>SHA256SUMS</code>.</p>
+  <div class="grid g3 dl">{{nightly_cards}}</div>
+</div></section>
+
+<section id="continuous"><div class="wrap">
+  <span class="eyebrow">Rolling Linux build</span>
+  <h2>Continuous <em>AppImage</em></h2>
+  <div class="plate cont">
+    <p>Alongside daily cross-platform nightlies, <code>obs-rust/obs-studio</code> publishes a rolling Linux x86_64 AppImage rebuilt on pushes to <code>master</code>.</p>
+    <div class="actions">
+      <a class="btn" href="{{continuous_url}}">Rolling continuous release →</a>
+      <a class="btn ghost" href="/ai/docs/site-download.md">Download guide (markdown)</a>
+    </div>
+  </div>
+</div></section>
+</main>
+{{footer}}
+</body>
+</html>

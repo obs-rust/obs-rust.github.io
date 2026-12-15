@@ -24,7 +24,7 @@ from models import (CorpusFile, DisclosureArchives, DownloadsInline, Endorsement
                     PublishedFile, ReplayInline, WsProtocol)
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED = ["index.html", "404.html", "websocket/index.html", "examples/index.html", "ai/index.html",
+EXPECTED = ["index.html", "404.html", "nightly/index.html", "websocket/index.html", "examples/index.html", "ai/index.html",
             "mcp/index.html", "llms.txt", "llms-ctx.txt", "llms-full.txt", "ai/corpus.json",
             "websocket/protocol.json", "mcp/schema.json", "mcp/server.json", "mcp/index.md",
             "sitemap.xml", "robots.txt", "CNAME", "security/index.html", "security/advisories.json",
@@ -242,6 +242,7 @@ def main() -> int:
     errs.extend(check_security(site))
     errs.extend(check_endorsements(site))
     errs.extend(check_downloads_picker(site))
+    errs.extend(check_nightly(site))
     errs.extend(check_install_scripts(site))
 
     # agent router and manifest (DESIGN.md P0 #2)
@@ -573,6 +574,50 @@ def check_downloads_picker(site: Path) -> list[str]:
                 errs.append(f"index.html: dl-data {ch.id} build {b.filename} missing from static download cards")
     if 'id="hero-dl"' not in static:
         errs.append('index.html: missing hero download CTA (#hero-dl)')
+    return errs
+
+
+CONTINUOUS_URL = "https://github.com/obs-rust/obs-studio/releases/tag/continuous"
+
+
+def check_nightly(site: Path) -> list[str]:
+    """Verify the Nightly releases link on /, hash opener for #nightly/#beta, and the /nightly/ landing page."""
+    errs: list[str] = []
+    home_path = site / "index.html"
+    nightly_path = site / "nightly/index.html"
+    if not home_path.is_file():
+        return []
+    home = home_path.read_text()
+    sub = re.search(r'<div class="hero-sub-actions">(.*?)</div>', home, re.S)
+    if sub is None or "data-open-beta" not in sub.group(1):
+        errs.append("index.html: hero .hero-sub-actions lacks a Nightly link with data-open-beta")
+    if '<span id="nightly"></span><details class="chan" id="beta">' not in home:
+        errs.append('index.html: missing <span id="nightly"></span> anchor before <details class="chan" id="beta">')
+    if not HASH_OPENER.search(home) or "#nightly" not in home:
+        errs.append("index.html: missing hashchange opener for #nightly / #beta")
+    if 'href="/nightly/"' not in home:
+        errs.append('index.html: missing link to /nightly/')
+    if not nightly_path.is_file():
+        errs.append("nightly/index.html: missing")
+        return errs
+    nightly = nightly_path.read_text()
+    m = DL_DATA.search(home)
+    if m is not None:
+        data = DownloadsInline.model_validate_json(m.group(1))
+        beta = next((c for c in data.channels if c.id == "beta"), None)
+        if beta is not None:
+            if f'href="{beta.release_url}"' not in nightly:
+                errs.append(f"nightly/index.html: missing verified nightly release link {beta.release_url}")
+            for b in beta.builds:
+                if f'href="{b.url}"' not in nightly or f">{b.sha256}</code>" not in nightly:
+                    errs.append(f"nightly/index.html: missing verified build {b.filename} or its SHA-256")
+    if f'href="{CONTINUOUS_URL}"' not in nightly:
+        errs.append(f"nightly/index.html: missing rolling continuous release link {CONTINUOUS_URL}")
+    if 'href="/#nightly"' not in nightly:
+        errs.append('nightly/index.html: missing link to /#nightly interactive picker')
+    for flag in ("--beta", "-Beta"):
+        if flag not in nightly:
+            errs.append(f"nightly/index.html: missing terminal installer flag {flag}")
     return errs
 
 

@@ -925,12 +925,26 @@ class HeroEndorsement:
 
 
 @dataclass(frozen=True, slots=True)
+class NightlyPage:
+    """Latest daily nightly (Beta) release metadata and rendered package cards for / and /nightly/."""
+
+    beta_tag: str
+    beta_version: str
+    beta_name: str
+    beta_date: str
+    beta_url: str
+    continuous_url: str
+    nightly_cards: str
+
+
+@dataclass(frozen=True, slots=True)
 class PageContext:
     """Every {{placeholder}} a page template may use. Nested stats are flattened by as_mapping()."""
 
     stats: RepoStats
     security: SecurityPage
     endorsement: HeroEndorsement
+    nightly: NightlyPage
     mcp: McpStats
     hero: HeroImage
     gpu: LedgerPicture

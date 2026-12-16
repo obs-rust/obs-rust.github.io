@@ -216,6 +216,7 @@ GPU_FEATURE = "GPU acceleration light"
 GPU_INSPECTOR_SHOTS = ("docs/images/gpu-inspector-dialog.png", "docs/images/gpu-flame-graph.png")
 GPU_INSPECTOR_FEATURE = "Multi-GPU Inspector & Live GPU Flame Graph"
 GPU_OFFLOAD_DOC = "docs/gpu-offload.md"
+GPU_OFFLOAD_SHOTS = ("docs/images/gpu-inspector-split-gpu.png", "docs/images/gpu-flame-graph-split-gpu.png")
 GPU_OFFLOAD_FEATURE = "GPU-split video capture & async PCIe offload"
 CARD_PATH, CARD_W, CARD_H, CARD_MAX_BYTES = "/assets/social-card.png", 1200, 630, 200_000
 
@@ -295,8 +296,10 @@ def gpu_inspector_showcase(obs: Path, out: Path, feats: list[Feature], obs_sha: 
         inspector_href=f"https://github.com/{REPO}/blob/{obs_sha}/{GPU_DOC}#L{first_line}")
 
 
-def gpu_offload_showcase(obs: Path, feats: list[Feature], obs_sha: str) -> GpuOffloadShowcase:
-    """GPU-split capture & async PCIe offload summary and measured host benchmarks from docs/gpu-offload.md."""
+def gpu_offload_showcase(obs: Path, out: Path, feats: list[Feature], obs_sha: str) -> GpuOffloadShowcase:
+    """GPU-split capture & async PCIe offload summary, Qt6 UI captures, and measured host benchmarks from docs/gpu-offload.md."""
+    from PIL import Image
+
     doc_path = obs / GPU_OFFLOAD_DOC
     if not doc_path.is_file():
         raise SystemExit(f"gpu-offload: {GPU_OFFLOAD_DOC} missing from the obs-studio checkout")
@@ -304,6 +307,19 @@ def gpu_offload_showcase(obs: Path, feats: list[Feature], obs_sha: str) -> GpuOf
     entry = next((f for f in feats if f.name.rstrip(".") == GPU_OFFLOAD_FEATURE), None)
     if entry is None:
         raise SystemExit(f"gpu-offload: the features ledger has no entry named {GPU_OFFLOAD_FEATURE!r}")
+    shots: list[tuple[str, int, int, str]] = []
+    for rel in GPU_OFFLOAD_SHOTS:
+        src = obs / rel
+        if not src.is_file():
+            raise SystemExit(f"gpu-offload: {rel} missing from the obs-studio checkout (sparse path?)")
+        m = re.search(r"^!\[([^\]]+)\]\(" + re.escape(rel.removeprefix("docs/")) + r"\)$", doc, re.M)
+        if m is None:
+            raise SystemExit(f"gpu-offload: {GPU_OFFLOAD_DOC} no longer shows {rel}")
+        dest = out / "assets" / Path(rel).name
+        shutil.copyfile(src, dest)
+        with Image.open(src) as im:
+            w, h = im.size
+        shots.append((f"/assets/{dest.name}", w, h, esc(m[1])))
     heading = re.search(r"^# GPU-Split Video Capture & Async PCIe Offload\b.*$", doc, re.M)
     if heading is None:
         raise SystemExit(f"gpu-offload: {GPU_OFFLOAD_DOC} missing top-level heading")
@@ -314,7 +330,10 @@ def gpu_offload_showcase(obs: Path, feats: list[Feature], obs_sha: str) -> GpuOf
         raise SystemExit(f"gpu-offload: {GPU_OFFLOAD_DOC} missing measured overhead table benchmarks")
     first_line = doc.count("\n", 0, heading.start()) + 1
     first = re.split(r"(?<=[.)])\s+(?=[A-Z])", md_inline(entry.desc), maxsplit=1)[0]
+    (s1, w1, h1, a1), (s2, w2, h2, a2) = shots
     return GpuOffloadShowcase(
+        offload_inspector_src=s1, offload_inspector_w=w1, offload_inspector_h=h1, offload_inspector_alt=a1,
+        offload_flame_src=s2, offload_flame_w=w2, offload_flame_h=h2, offload_flame_alt=a2,
         offload_name=md_inline(entry.name.rstrip(".")),
         offload_desc=first,
         offload_platforms=esc(entry.platforms),
@@ -1242,7 +1261,7 @@ def main() -> None:
     ledger = parse_ledger((obs / "docs/features.md").read_text())
     gpu_img = ledger_picture(obs, out, ledger.features, obs_sha)
     gpu_insp = gpu_inspector_showcase(obs, out, ledger.features, obs_sha)
-    gpu_offload = gpu_offload_showcase(obs, ledger.features, obs_sha)
+    gpu_offload = gpu_offload_showcase(obs, out, ledger.features, obs_sha)
     social_card(obs, out, stats)
 
     # corpus

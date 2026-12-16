@@ -501,6 +501,22 @@ details.chan>summary:hover h3 b{color:var(--rust-hi)}
     <div class="plate gpu-offload">
       <h3>{{offload_name}}</h3>
       <p>{{offload_desc}}</p>
+      <div class="gpu-insp">
+        <figure class="plate">
+          <img src="{{offload_inspector_src}}" width="{{offload_inspector_w}}" height="{{offload_inspector_h}}" alt="{{offload_inspector_alt}}" loading="lazy" decoding="async">
+          <figcaption>
+            <h4>Split-GPU / PCIe Offload Card &amp; Controls</h4>
+            <p>Live active transport, pipeline role split badges, copy latency, PCIe throughput, dropped offloads, and persisted secondary-GPU encode controls right inside the GPU Inspector dialog.</p>
+          </figcaption>
+        </figure>
+        <figure class="plate">
+          <img src="{{offload_flame_src}}" width="{{offload_flame_w}}" height="{{offload_flame_h}}" alt="{{offload_flame_alt}}" loading="lazy" decoding="async">
+          <figcaption>
+            <h4>Expanded Split-GPU Flame Graph</h4>
+            <p>Inspect Canvas Composite passes on the primary GPU alongside the parallel Hardware Encode lane on the secondary GPU and the live Cross-GPU Transfer (PCIe Offload) lane.</p>
+          </figcaption>
+        </figure>
+      </div>
       <div class="gpu-offload-metrics">
         <div><b>{{offload_idle_bench}}</b><span>Single-GPU idle fast path</span></div>
         <div><b>{{offload_ring_bench}}</b><span>Drop-oldest ring round-trip</span></div>

@@ -904,6 +904,14 @@ class GpuInspectorShowcase:
 class GpuOffloadShowcase:
     """GPU-split video capture & async PCIe offload summary sourced from docs/gpu-offload.md and docs/features.md."""
 
+    offload_inspector_src: str
+    offload_inspector_w: int
+    offload_inspector_h: int
+    offload_inspector_alt: str
+    offload_flame_src: str
+    offload_flame_w: int
+    offload_flame_h: int
+    offload_flame_alt: str
     offload_name: str
     offload_desc: str
     offload_platforms: str

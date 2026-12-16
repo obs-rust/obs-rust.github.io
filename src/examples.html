@@ -145,15 +145,14 @@ asyncio.run(main())</pre>
 
 <div class="blk" id="mcp">
   <span class="eyebrow">05 · obs-studio-rust only</span><h2>MCP for <em>agents</em></h2>
-  <p>obs-studio-rust includes a Model Context Protocol server. An AI agent can list typed tools, start and stop outputs, inspect sources and wait for output, media or metric conditions, without screenshots or a GUI. It runs headless on Linux with Wayland or X11, and without either for control-only use.</p>
-<pre><span class="c"># from an obs-studio checkout: build the libobs-enabled app, then talk JSON-RPC over stdio</span>
-./mcp --build
-printf <span class="s">'%s\n'</span> <span class="s">'{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</span> | ./mcp --mcp
+  <p>obs-studio-rust ships a built-in Model Context Protocol server on Linux, macOS and Windows. Open <b>Tools → MCP Server Settings</b> to inspect status, copy configs for OpenCode, Claude Code, Cursor or VS Code, or enable opt-in loopback Streamable HTTP. Source checkouts can also run a separate headless instance.</p>
+<pre><span class="c"># attach to a running packaged OBS Studio Rust over local IPC</span>
+printf <span class="s">'%s\n'</span> <span class="s">'{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</span> | obs-studio-rust --mcp-attach
 
-<span class="c"># or serve on a unix socket and attach clients to it</span>
-./mcp --mcp-listen /run/user/1000/obs-control.sock
-./mcp --mcp-attach /run/user/1000/obs-control.sock</pre>
-  <p class="muted aside">The repo's <code>.mcp.json</code> already wires this up for Claude Code. Details: <a href="https://github.com/obs-rust/obs-studio/blob/master/docs/rust-port/mcp.md">mcp.md</a> and <a href="https://github.com/obs-rust/obs-studio/blob/master/docs/rust-port/control-api.md">control-api.md</a> (tools, schemas, metrics).</p>
+<span class="c"># or from a source checkout: build and run a separate headless instance over stdio</span>
+./mcp --build
+printf <span class="s">'%s\n'</span> <span class="s">'{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</span> | ./mcp --mcp</pre>
+  <p class="muted aside">Full client configs (including OpenCode) are on <a href="/mcp/#clients">/mcp/</a>. Details: <a href="https://github.com/obs-rust/obs-studio/blob/master/docs/rust-port/mcp.md">mcp.md</a> and <a href="https://github.com/obs-rust/obs-studio/blob/master/docs/rust-port/control-api.md">control-api.md</a> (tools, schemas, metrics).</p>
 </div>
 
 <div class="blk" id="scripts">

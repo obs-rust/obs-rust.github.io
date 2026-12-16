@@ -376,7 +376,8 @@ def write_artifacts(out: Path, surface: Surface, sessions: list[Session], obs_sh
     (d / "tools").mkdir(parents=True, exist_ok=True)
     (d / "sessions").mkdir(exist_ok=True)
     server = ServerInfo(name="obs-mcp", version=surface.version, protocolVersion=surface.protocol,
-                        capabilities=ServerCapabilities(), transport=["stdio", "unix-socket"])
+                        capabilities=ServerCapabilities(),
+                        transport=["stdio", "unix-socket", "named-pipe", "streamable-http"])
     schema = McpSchemaFile(schema_version=1, generated=generated,
                            source=SchemaSource(repo=f"https://github.com/{REPO}", commit=obs_sha,
                                                paths=["docs/rust-port/control-api.schema.json", "rust/obs-mcp/src"]),
@@ -411,16 +412,30 @@ def write_artifacts(out: Path, surface: Surface, sessions: list[Session], obs_sh
                     schema_kb=f"{(d / 'schema.json').stat().st_size / 1024:.0f}")
 
 
-CLIENT_CONFIG = McpJson(mcpServers={"obs": McpServerConfig(command="/path/to/obs-studio/mcp", args=["--mcp"])})
+CLIENT_CONFIG = McpJson(mcpServers={"obs": McpServerConfig(command="obs-studio-rust", args=["--mcp-attach"])})
 
 
 def corpus_markdown(surface: Surface, sessions: list[Session]) -> str:
     """The /mcp/ reference as markdown, for the AI corpus and /mcp/index.md."""
+    opencode_config = {
+        "$schema": "https://opencode.ai/config.json",
+        "mcp": {
+            "obs": {
+                "type": "local",
+                "command": ["obs-studio-rust", "--mcp-attach"],
+                "enabled": True,
+            }
+        },
+    }
     o = ["# obs-studio-rust MCP server reference (generated)", "",
-         f"MCP server `obs-mcp` {surface.version or ''}, protocol {surface.protocol}. Platform: Linux only for now. "
-         "Local only: stdio "
-         "(`./mcp --mcp`) or a unix socket (`--mcp-listen` / `--mcp-attach`). Built from source with "
-         "`./mcp --build` in an obs-studio checkout. Machine-readable: https://obs-rust.com/mcp/schema.json.",
+         f"MCP server `obs-mcp` {surface.version or ''}, protocol {surface.protocol}. Packaged inside OBS Studio Rust "
+         "on Linux, macOS and Windows: starts an owner-only local IPC endpoint automatically (Unix socket on "
+         "Linux/macOS, Windows named pipe `\\\\.\\pipe\\obs-studio-rust-control`), with optional loopback Streamable "
+         "HTTP (`http://127.0.0.1:4456/mcp` + bearer token, off by default) configurable in Tools -> MCP Server "
+         "Settings. Headless source builds also support `./mcp --mcp`. Machine-readable: "
+         "https://obs-rust.com/mcp/schema.json.",
+         "", "Client config (OpenCode `opencode.json`):", "```json",
+         json.dumps(opencode_config), "```",
          "", "Client config (Claude Code, Cursor, Claude Desktop):", "```json",
          json.dumps(CLIENT_CONFIG.model_dump(mode="json", exclude_none=True)), "```", ""]
     by = {t.name: t for t in surface.tools}

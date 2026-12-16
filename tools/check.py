@@ -319,7 +319,8 @@ INSPECTOR_SHOT = re.compile(
     r'<img src="/assets/gpu-inspector-dialog\.png"[^>]*>.*?<img src="/assets/gpu-flame-graph\.png"[^>]*>'
     r'.*?href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/gpu-status\.md#L\d+"', re.S)
 OFFLOAD_RECEIPT = re.compile(
-    r'href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/gpu-offload\.md#L\d+"')
+    r'<img src="/assets/gpu-inspector-split-gpu\.png"[^>]*>.*?<img src="/assets/gpu-flame-graph-split-gpu\.png"[^>]*>'
+    r'.*?href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/gpu-offload\.md#L\d+"', re.S)
 
 
 def png_size(data: bytes) -> tuple[int, int]:
@@ -334,7 +335,8 @@ def check_finish(site: Path) -> list[str]:
     asset referenced, and motion only as §6 allows (one transition rule, at most 3 @keyframes, 1 repeating)."""
     errs: list[str] = []
     home = (site / "index.html").read_text() if (site / "index.html").is_file() else ""
-    for name in ("gpu-usage-label-hw.png", "gpu-usage-label-sw.png", "gpu-inspector-dialog.png", "gpu-flame-graph.png"):
+    for name in ("gpu-usage-label-hw.png", "gpu-usage-label-sw.png", "gpu-inspector-dialog.png", "gpu-flame-graph.png",
+                 "gpu-inspector-split-gpu.png", "gpu-flame-graph-split-gpu.png"):
         shot = site / "assets" / name
         if not shot.is_file() or shot.stat().st_size > 120_000:
             errs.append(f"assets/{name} missing or over 120 KB")

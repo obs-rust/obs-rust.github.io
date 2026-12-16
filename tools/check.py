@@ -318,6 +318,8 @@ SHOT = re.compile(r'<img src="/assets/gpu-usage-label-hw\.png"[^>]*>\s*<img clas
 INSPECTOR_SHOT = re.compile(
     r'<img src="/assets/gpu-inspector-dialog\.png"[^>]*>.*?<img src="/assets/gpu-flame-graph\.png"[^>]*>'
     r'.*?href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/gpu-status\.md#L\d+"', re.S)
+OFFLOAD_RECEIPT = re.compile(
+    r'href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/gpu-offload\.md#L\d+"')
 
 
 def png_size(data: bytes) -> tuple[int, int]:
@@ -342,6 +344,8 @@ def check_finish(site: Path) -> list[str]:
         errs.append("index.html: the GPU status captures lack their receipt pinned to a commit and line")
     if not INSPECTOR_SHOT.search(home):
         errs.append("index.html: the Multi-GPU Inspector / Flame Graph captures lack their receipt pinned to a commit and line")
+    if not OFFLOAD_RECEIPT.search(home):
+        errs.append("index.html: the GPU-split offload card lacks its receipt pinned to a commit and line in docs/gpu-offload.md")
     card = site / CARD
     data = card.read_bytes() if card.is_file() else b""
     if png_size(data) != (1200, 630) or len(data) > 200_000:

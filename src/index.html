@@ -285,7 +285,14 @@ details.chan>summary:hover h3 b{color:var(--rust-hi)}
 .gpu-insp figcaption h3{font-size:var(--t-19);margin-bottom:4px}
 .gpu-insp figcaption p{color:var(--dim);font-size:var(--t-ui);margin:0}
 .gpu-insp-meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:var(--s-2);font:500 var(--t-label) var(--mono);color:var(--dim)}
-@media(max-width:820px){.gpu-insp{grid-template-columns:minmax(0,1fr)}}
+.gpu-offload{margin-top:var(--s-3);padding:var(--s-3);display:flex;flex-direction:column;gap:var(--s-2)}
+.gpu-offload h3{font-size:var(--t-19);margin:0}
+.gpu-offload p{color:var(--dim);font-size:var(--t-ui);margin:0}
+.gpu-offload-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gpu-offload-metrics div{padding:10px 12px;border:1px solid var(--edge);border-radius:var(--r-ctl);background:#121416;display:flex;flex-direction:column;gap:2px}
+.gpu-offload-metrics b{font:800 var(--t-19)/1.1 var(--stencil);color:var(--cu-hi);letter-spacing:.03em}
+.gpu-offload-metrics span{font:500 var(--t-12) var(--mono);color:var(--dim)}
+@media(max-width:820px){.gpu-insp,.gpu-offload-metrics{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:900px){.ledger{display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:var(--s-5);align-items:start}
   .shot{margin:0;padding:var(--s-1);grid-template-columns:minmax(0,1fr);grid-template-areas:"i" "j" "h" "d" "m" "r"}}
 
@@ -490,6 +497,21 @@ details.chan>summary:hover h3 b{color:var(--rust-hi)}
       <span class="tag">{{inspector_platforms}}</span>
       <span>{{inspector_date}}</span>
       <span class="receipt">Captures: <a href="{{inspector_href}}">docs/gpu-status.md</a>. {{inspector_intro}}</span>
+    </div>
+    <div class="plate gpu-offload">
+      <h3>{{offload_name}}</h3>
+      <p>{{offload_desc}}</p>
+      <div class="gpu-offload-metrics">
+        <div><b>{{offload_idle_bench}}</b><span>Single-GPU idle fast path</span></div>
+        <div><b>{{offload_ring_bench}}</b><span>Drop-oldest ring round-trip</span></div>
+        <div><b>{{offload_drop_bench}}</b><span>Backpressure drop-oldest stress</span></div>
+      </div>
+      <div class="gpu-insp-meta">
+        <span class="tag rust">GPU offload</span>
+        <span class="tag">{{offload_platforms}}</span>
+        <span>{{offload_date}}</span>
+        <span class="receipt">Architecture &amp; benchmarks: <a href="{{offload_href}}">docs/gpu-offload.md</a>.</span>
+      </div>
     </div>
   </div>
 </section>

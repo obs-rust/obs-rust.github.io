@@ -901,6 +901,20 @@ class GpuInspectorShowcase:
 
 
 @dataclass(frozen=True, slots=True)
+class GpuOffloadShowcase:
+    """GPU-split video capture & async PCIe offload summary sourced from docs/gpu-offload.md and docs/features.md."""
+
+    offload_name: str
+    offload_desc: str
+    offload_platforms: str
+    offload_date: str
+    offload_idle_bench: str
+    offload_ring_bench: str
+    offload_drop_bench: str
+    offload_href: str
+
+
+@dataclass(frozen=True, slots=True)
 class SocialCard:
     """The generated og:image: a PNG of exactly width x height, at most max_bytes."""
 
@@ -969,6 +983,7 @@ class PageContext:
     hero: HeroImage
     gpu: LedgerPicture
     gpu_inspector: GpuInspectorShowcase
+    gpu_offload: GpuOffloadShowcase
     release_tag: str
     release_name: str
     release_url: str

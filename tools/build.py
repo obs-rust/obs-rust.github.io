@@ -49,6 +49,7 @@ from models import (ReplayFile, ReplayInline, ReplayPage, ReplayRow, WsEventMess
                     WsIdentified, WsIdentify, WsResponseMessage)
 from models import (  # noqa: E402
     GpuInspectorShowcase,
+    GpuOffloadShowcase,
     Channel,
     Limit,
     Checksums,
@@ -214,6 +215,8 @@ GPU_SHOTS = ("docs/images/gpu-usage-label-hw.png", "docs/images/gpu-usage-label-
 GPU_FEATURE = "GPU acceleration light"
 GPU_INSPECTOR_SHOTS = ("docs/images/gpu-inspector-dialog.png", "docs/images/gpu-flame-graph.png")
 GPU_INSPECTOR_FEATURE = "Multi-GPU Inspector & Live GPU Flame Graph"
+GPU_OFFLOAD_DOC = "docs/gpu-offload.md"
+GPU_OFFLOAD_FEATURE = "GPU-split video capture & async PCIe offload"
 CARD_PATH, CARD_W, CARD_H, CARD_MAX_BYTES = "/assets/social-card.png", 1200, 630, 200_000
 
 
@@ -290,6 +293,37 @@ def gpu_inspector_showcase(obs: Path, out: Path, feats: list[Feature], obs_sha: 
         inspector_name=md_inline(entry.name.rstrip(".")), inspector_desc=first,
         inspector_platforms=esc(entry.platforms), inspector_date=esc(entry.date),
         inspector_href=f"https://github.com/{REPO}/blob/{obs_sha}/{GPU_DOC}#L{first_line}")
+
+
+def gpu_offload_showcase(obs: Path, feats: list[Feature], obs_sha: str) -> GpuOffloadShowcase:
+    """GPU-split capture & async PCIe offload summary and measured host benchmarks from docs/gpu-offload.md."""
+    doc_path = obs / GPU_OFFLOAD_DOC
+    if not doc_path.is_file():
+        raise SystemExit(f"gpu-offload: {GPU_OFFLOAD_DOC} missing from the obs-studio checkout")
+    doc = doc_path.read_text()
+    entry = next((f for f in feats if f.name.rstrip(".") == GPU_OFFLOAD_FEATURE), None)
+    if entry is None:
+        raise SystemExit(f"gpu-offload: the features ledger has no entry named {GPU_OFFLOAD_FEATURE!r}")
+    heading = re.search(r"^# GPU-Split Video Capture & Async PCIe Offload\b.*$", doc, re.M)
+    if heading is None:
+        raise SystemExit(f"gpu-offload: {GPU_OFFLOAD_DOC} missing top-level heading")
+    idle_m = re.search(r"Single-GPU idle check[^\n]*\*\*([0-9.]+\s*ns/call)\*\*", doc)
+    ring_m = re.search(r"`OffloadRing` full round-trip[^\n]*\*\*([0-9.]+\s*ns/frame)\*\*", doc)
+    drop_m = re.search(r"`OffloadRing` drop-oldest stress[^\n]*\*\*([0-9.]+\s*ns/frame)\*\*", doc)
+    if idle_m is None or ring_m is None or drop_m is None:
+        raise SystemExit(f"gpu-offload: {GPU_OFFLOAD_DOC} missing measured overhead table benchmarks")
+    first_line = doc.count("\n", 0, heading.start()) + 1
+    first = re.split(r"(?<=[.)])\s+(?=[A-Z])", md_inline(entry.desc), maxsplit=1)[0]
+    return GpuOffloadShowcase(
+        offload_name=md_inline(entry.name.rstrip(".")),
+        offload_desc=first,
+        offload_platforms=esc(entry.platforms),
+        offload_date=esc(entry.date),
+        offload_idle_bench=esc(idle_m[1]),
+        offload_ring_bench=esc(ring_m[1]),
+        offload_drop_bench=esc(drop_m[1]),
+        offload_href=f"https://github.com/{REPO}/blob/{obs_sha}/{GPU_OFFLOAD_DOC}#L{first_line}",
+    )
 
 
 def social_card(obs: Path, out: Path, stats: RepoStats) -> SocialCard:
@@ -1208,6 +1242,7 @@ def main() -> None:
     ledger = parse_ledger((obs / "docs/features.md").read_text())
     gpu_img = ledger_picture(obs, out, ledger.features, obs_sha)
     gpu_insp = gpu_inspector_showcase(obs, out, ledger.features, obs_sha)
+    gpu_offload = gpu_offload_showcase(obs, ledger.features, obs_sha)
     social_card(obs, out, stats)
 
     # corpus
@@ -1358,7 +1393,7 @@ def main() -> None:
         EndorsementsFile.model_validate_json((ROOT / "endorsements" / "endorsements.json").read_bytes()),
         ROOT, out, len(surface.tools))
     ctx = PageContext(
-        stats=stats, security=security, endorsement=endorsement, nightly=nightly_page(chans), mcp=mstats, hero=hero_img, gpu=gpu_img, gpu_inspector=gpu_insp,
+        stats=stats, security=security, endorsement=endorsement, nightly=nightly_page(chans), mcp=mstats, hero=hero_img, gpu=gpu_img, gpu_inspector=gpu_insp, gpu_offload=gpu_offload,
         release_tag=esc(rel.tag_name) if rel else "—",
         release_name=esc(rel.name or rel.tag_name) if rel else "releases",
         release_url=esc(rel.html_url) if rel else f"https://github.com/{REPO}/releases",

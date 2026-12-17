@@ -80,12 +80,14 @@ table.list td:first-child{font:600 var(--t-13) var(--mono);white-space:nowrap}
     </div>
     <div class="rest">
       <div class="cfg">
-        <pre><span class="c"># 1. build once, inside an obs-studio checkout</span>
-git clone https://github.com/obs-rust/obs-studio && cd obs-studio
-./mcp --build
+        <pre><span class="c"># 1. launch OBS Studio Rust — the built-in MCP server starts automatically</span>
+<span class="c">#    open Tools → MCP Server Settings to inspect status or copy configs</span>
 
-<span class="c"># 2. hand it to your agent</span>
-claude mcp add obs -- "$PWD/mcp" --mcp</pre>
+<span class="c"># 2. point OpenCode, Claude Code, Cursor or VS Code at the attach CLI</span>
+claude mcp add obs -- obs-studio-rust --mcp-attach
+
+<span class="c"># or, from a source checkout for a separate headless instance:</span>
+./mcp --build &amp;&amp; claude mcp add obs -- "$PWD/mcp" --mcp</pre>
       </div>
       <p class="receipt">{{n_tools}} tools · {{n_resources}} resources · 0 prompts · <a href="https://github.com/obs-rust/obs-studio/blob/{{obs_sha}}/docs/rust-port/control-api.schema.json">control-api.schema.json</a> @ {{obs_sha_short}} · {{build_date}}</p>
       <div class="actions">
@@ -104,8 +106,8 @@ claude mcp add obs -- "$PWD/mcp" --mcp</pre>
     <span class="eyebrow">One choice to make</span>
     <h2>Its own OBS, or <em>yours</em></h2>
     <div class="grid modes">
-      <div class="plate card"><span class="tag cu">--mcp · stdio</span><h3>Its own OBS</h3><p>The server starts and owns a separate headless OBS instance. It's a sandbox apart from the OBS you have open, suited to building scenes, tests and CI. Closing stdin shuts it down cleanly.</p><pre>./mcp --mcp</pre></div>
-      <div class="plate card"><span class="tag haz">--mcp-attach · acts on your live app</span><h3>Your running OBS</h3><p>Build and install <code>obs-mcp-module</code>. It serves the same JSON-RPC on <code>$XDG_RUNTIME_DIR/obs-studio-rust/control.sock</code> (mode 0600) inside the running app, and the agent's changes go straight to your live scenes.</p><pre>./mcp --mcp-attach</pre></div>
+      <div class="plate card"><span class="tag haz">--mcp-attach · acts on your live app</span><h3>Your running OBS</h3><p>Built into OBS Studio Rust releases on Linux, macOS and Windows. The bundled <code>obs-mcp</code> plugin starts an owner-only local IPC endpoint automatically (Unix socket on Linux/macOS, named pipe on Windows), plus optional loopback Streamable HTTP (<code>http://127.0.0.1:4456/mcp</code>) in <b>Tools → MCP Server Settings</b>.</p><pre>obs-studio-rust --mcp-attach</pre></div>
+      <div class="plate card"><span class="tag cu">--mcp · stdio</span><h3>Its own headless OBS</h3><p>From a source checkout, the server can start and own a separate headless OBS instance. It's a sandbox apart from the OBS you have open, suited to building scenes, tests and CI. Closing stdin shuts it down cleanly.</p><pre>./mcp --mcp</pre></div>
     </div>
   </section>
 
@@ -123,21 +125,51 @@ claude mcp add obs -- "$PWD/mcp" --mcp</pre>
   <section id="clients">
     <span class="eyebrow">Client configs</span>
     <h2>Plug it <em>in</em></h2>
-    <p class="lede">Every client launches the <code>mcp</code> script in your checkout. It sets up the graphics and plugin paths, so point clients at it rather than at the binary. Use absolute paths.</p>
+    <p class="lede">Open <b>Tools → MCP Server Settings</b> inside OBS Studio Rust to copy a ready-to-paste config with your exact binary path or loopback HTTP token. Below are the templates for each client.</p>
     <div class="tabset">
-      <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Claude Code</button><button role="tab" aria-selected="false">Cursor</button><button role="tab" aria-selected="false">VS Code</button><button role="tab" aria-selected="false">Claude Desktop</button><button role="tab" aria-selected="false">Attach</button><button role="tab" aria-selected="false">Raw</button></div>
-      <div class="pane on"><pre>claude mcp add obs -- /path/to/obs-studio/mcp --mcp
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true">OpenCode</button><button role="tab" aria-selected="false">Claude Code</button><button role="tab" aria-selected="false">Cursor</button><button role="tab" aria-selected="false">VS Code</button><button role="tab" aria-selected="false">Claude Desktop</button><button role="tab" aria-selected="false">Source / Raw</button></div>
+      <div class="pane on"><p class="note"><code>opencode.json</code> (project root or <code>~/.config/opencode/opencode.json</code>). Use <code>local</code> stdio attach by default (zero open ports), or enable <b>Loopback HTTP</b> in <b>Tools → MCP Server Settings</b> for <code>remote</code> Streamable HTTP.</p><pre><span class="c">// Local stdio attach (recommended — works out of the box while OBS is running)</span>
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "obs": {
+      "type": "local",
+      "command": ["obs-studio-rust", "--mcp-attach"],
+      "enabled": true
+    }
+  }
+}
 
-<span class="c"># or just open the checkout: its .mcp.json already declares the server</span>
+<span class="c">// Or Streamable HTTP (opt-in via Tools → MCP Server Settings)</span>
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "obs": {
+      "type": "remote",
+      "url": "http://127.0.0.1:4456/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;token from Tools → MCP Server Settings&gt;"
+      },
+      "enabled": true
+    }
+  }
+}</pre></div>
+      <div class="pane"><pre><span class="c"># attach to your running OBS Studio Rust</span>
+claude mcp add obs -- obs-studio-rust --mcp-attach
+
+<span class="c"># or from a source checkout (.mcp.json already declares headless --mcp)</span>
 {{mcp_json_pretty}}
 
 <span class="c"># optional: allow only read-only tools without prompting (.claude/settings.json)</span>
 {"permissions":{"allow":{{ro_allow}}}}</pre></div>
-      <div class="pane"><p class="note"><code>~/.cursor/mcp.json</code> or <code>.cursor/mcp.json</code></p><pre>{"mcpServers":{"obs":{"command":"/path/to/obs-studio/mcp","args":["--mcp"]}}}</pre></div>
-      <div class="pane"><p class="note"><code>.vscode/mcp.json</code> in the obs-studio checkout</p><pre>{"servers":{"obs":{"type":"stdio","command":"${workspaceFolder}/mcp","args":["--mcp"]}}}</pre></div>
-      <div class="pane"><p class="note">The server builds and runs on Linux today (see requirements). Claude Desktop ships for macOS and Windows, so this config only helps where Desktop runs on the same Linux machine as the build.</p><pre>{"mcpServers":{"obs":{"command":"/path/to/obs-studio/mcp","args":["--mcp"]}}}</pre></div>
-      <div class="pane"><p class="note">Act on a running OBS that has <code>obs-mcp-module</code> loaded. The socket argument is optional and defaults to the module's socket.</p><pre>{"mcpServers":{"obs-live":{"command":"/path/to/obs-studio/mcp","args":["--mcp-attach"]}}}</pre></div>
-      <div class="pane"><p class="note">Newline-delimited JSON-RPC 2.0 over stdio. No client needed.</p><pre>printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | ./mcp --mcp</pre></div>
+      <div class="pane"><p class="note"><code>~/.cursor/mcp.json</code> or <code>.cursor/mcp.json</code></p><pre>{"mcpServers":{"obs":{"command":"obs-studio-rust","args":["--mcp-attach"]}}}</pre></div>
+      <div class="pane"><p class="note"><code>.vscode/mcp.json</code></p><pre>{"servers":{"obs":{"type":"stdio","command":"obs-studio-rust","args":["--mcp-attach"]}}}</pre></div>
+      <div class="pane"><p class="note">Claude Desktop on Windows, macOS or Linux. Replace <code>obs-studio-rust</code> with the full path from <b>Tools → MCP Server Settings</b> if it is not on your <code>PATH</code>.</p><pre>{"mcpServers":{"obs":{"command":"obs-studio-rust","args":["--mcp-attach"]}}}</pre></div>
+      <div class="pane"><p class="note">Newline-delimited JSON-RPC 2.0 over stdio — attach to a running app or launch a headless checkout build.</p><pre>printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | obs-studio-rust --mcp-attach
+
+<span class="c"># headless source checkout</span>
+./mcp --build
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | ./mcp --mcp</pre></div>
     </div>
   </section>
 
@@ -145,9 +177,9 @@ claude mcp add obs -- "$PWD/mcp" --mcp</pre>
     <span class="eyebrow">Honest requirements</span>
     <h2>What it <em>needs</em></h2>
     <div class="grid g3 reqs">
-      <div class="plate card"><h3>Local only</h3><p>stdio, or a unix socket with mode 0600. No network listener, no hosted endpoint.</p></div>
-      <div class="plate card"><h3>Built from source</h3><p><code>./mcp --build</code> needs <code>uv</code>, <code>soldr</code> and the native libobs build dependencies. On NixOS the launcher enters <code>ci/mcp-shell.nix</code> itself. No release package includes the server yet.</p></div>
-      <div class="plate card"><h3>Linux first</h3><p>The launcher builds EGL/Wayland OpenGL, linux-v4l2, obs-ffmpeg and obs-x264. The socket transport is unix-only, and Windows named pipes are tracked in <a href="https://github.com/obs-rust/obs-studio/issues/4455">#4455</a>. macOS is untested.</p></div>
+      <div class="plate card"><h3>Local only</h3><p>Owner-only local IPC by default (mode 0600 Unix socket on Linux/macOS, named pipe on Windows) with zero network ports open. Optional Streamable HTTP binds strictly to <code>127.0.0.1</code> with a bearer token plus <code>Host</code>/<code>Origin</code> checks, and is off by default.</p></div>
+      <div class="plate card"><h3>Built into releases</h3><p>Packaged OBS Studio Rust builds include the <code>obs-mcp</code> plugin and <code>obs-studio-rust</code> attach CLI, plus <b>Tools → MCP Server Settings</b> for live status and copyable client snippets. Headless source builds remain available via <code>./mcp --build</code>.</p></div>
+      <div class="plate card"><h3>Cross-platform</h3><p>Linux uses <code>$XDG_RUNTIME_DIR/obs-studio-rust/control.sock</code>, macOS uses <code>$TMPDIR/obs-studio-rust-&lt;uid&gt;/control.sock</code>, and Windows uses <code>\\.\pipe\obs-studio-rust-control</code>. Flatpak exposes the runtime socket directory automatically.</p></div>
       <div class="plate card"><h3>A display for video</h3><p>Video and screenshots need a Wayland compositor or X server; headless Weston works. Control-only use runs with neither. In upstream's words: "A successful tools/list response alone does not prove video or device readiness."</p></div>
       <div class="plate card"><h3>Configured outputs</h3><p>Record and stream tools use the outputs and service you have configured. No tool configures them yet.</p></div>
       <div class="plate card"><h3>Annotations are advice</h3><p>Hints describe intent, and your client still enforces policy. Use the allowlist above for read-only agents.</p></div>
@@ -178,7 +210,7 @@ claude mcp add obs -- "$PWD/mcp" --mcp</pre>
             <tr><td><a href="/mcp/resources.json">/mcp/resources.json</a></td><td>Exactly the <code>resources/list</code> result shape</td></tr>
             <tr><td>/mcp/tools/&lt;name&gt;.json</td><td>One tool, for a cheap fetch</td></tr>
             <tr><td><a href="/mcp/index.md">/mcp/index.md</a></td><td>This page as markdown, also in <a href="/llms.txt">llms.txt</a> and the <a href="/ai/">AI corpus</a></td></tr>
-            <tr><td><a href="/mcp/server.json">/mcp/server.json</a></td><td>MCP registry manifest (2025-12-11 schema, validated at build). Not yet submitted: the registry needs an installable package, and the server is built from source today.</td></tr>
+            <tr><td><a href="/mcp/server.json">/mcp/server.json</a></td><td>MCP registry manifest (2025-12-11 schema, validated at build).</td></tr>
             <tr><td><a href="/mcp/mcp.json">/mcp/mcp.json</a></td><td>The repository's <code>.mcp.json</code>, verbatim</td></tr>
           </tbody></table></div>
         </section>

@@ -346,7 +346,7 @@ def gpu_offload_showcase(obs: Path, out: Path, feats: list[Feature], obs_sha: st
 
 
 def social_card(obs: Path, out: Path, stats: RepoStats) -> SocialCard:
-    """og:image: the mascot, the name, the libobs figure and the app, 1200x630 PNG under 200 KB (DESIGN.md §8)."""
+    """og:image: the logo, the name, the libobs figure and the app, 1200x630 PNG under 200 KB (DESIGN.md §8)."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
     fonts = ROOT / "assets" / "fonts"
@@ -368,8 +368,8 @@ def social_card(obs: Path, out: Path, stats: RepoStats) -> SocialCard:
         x0, y0 = CARD_W - sw - 56, (CARD_H - sh) // 2
         d.rounded_rectangle((x0 - 12, y0 - 12, x0 + sw + 12, y0 + sh + 12), radius=6, fill="#1d2023", outline="#4a5055")
         card.paste(ImageOps.contain(shot.convert("RGB"), (sw, sh), Image.Resampling.LANCZOS), (x0, y0))
-    with Image.open(ROOT / "tools" / "obs-rust-badge.png") as badge:
-        b = ImageOps.contain(badge.convert("RGBA"), (150, 150), Image.Resampling.LANCZOS)
+    with Image.open(ROOT / "assets" / "obs-rust-logo.png") as logo:
+        b = ImageOps.contain(logo.convert("RGBA"), (150, 150), Image.Resampling.LANCZOS)
         card.paste(b, (56, 52), b)
     stencil = font("big-shoulders-stencil-display.woff2", 76, 900)
     d.text((56, 228), "OBS STUDIO", font=stencil, fill="#ece8e1")
@@ -1137,10 +1137,10 @@ def head(title: str, desc: str, path: str = "/") -> str:
 <meta property="og:image" content="{SITE}{CARD_PATH}">
 <meta property="og:image:width" content="{CARD_W}">
 <meta property="og:image:height" content="{CARD_H}">
-<meta property="og:image:alt" content="The obs-rust mascot, the name OBS Studio Rust, the share of libobs ported to Rust, and the app's main window">
+<meta property="og:image:alt" content="The OBS Studio Rust logo, the name OBS Studio Rust, the share of libobs ported to Rust, and the app's main window">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0c0d">
-<link rel="icon" href="/assets/obs-rust-badge.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/obs-rust-logo.png" type="image/png">
 <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
 <link rel="preload" href="/assets/fonts/big-shoulders-stencil-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
@@ -1156,7 +1156,7 @@ def nav(active: str) -> str:
                   for k, h, t in NAV_ITEMS if k != "home")
     return f"""<a class="skip" href="#main">Skip to content</a>
 <nav class="nav"><div class="wrap">
-<a class="brand" href="/"><img src="/assets/obs-rust-badge.svg" alt="" width="34" height="34"><span>OBS <em>Rust</em></span></a>
+<a class="brand" href="/"><img src="/assets/obs-rust-logo.png" alt="" width="34" height="34"><span>OBS <em>Rust</em></span></a>
 <ul>{lis}</ul>
 <a class="gh" href="https://github.com/obs-rust/obs-studio">GitHub ★ {{{{stars}}}}</a>
 </div></nav>"""
@@ -1164,7 +1164,7 @@ def nav(active: str) -> str:
 
 FOOTER = """<footer class="site"><div class="wrap">
 <div class="cols">
-<div><a class="brand" href="/"><img src="/assets/obs-rust-badge.svg" alt="" width="34" height="34"><span>OBS <em>Rust</em></span></a>
+<div><a class="brand" href="/"><img src="/assets/obs-rust-logo.png" alt="" width="34" height="34"><span>OBS <em>Rust</em></span></a>
 <p class="muted blurb">An independent, hybrid Rust/C/C++ rewrite of OBS Studio. Judged by the work.</p></div>
 <div><h2>Project</h2><ul>
 <li><a href="https://github.com/obs-rust/obs-studio">obs-studio</a></li>

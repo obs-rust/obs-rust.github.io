@@ -352,9 +352,17 @@ def check_finish(site: Path) -> list[str]:
     data = card.read_bytes() if card.is_file() else b""
     if png_size(data) != (1200, 630) or len(data) > 200_000:
         errs.append(f"{CARD}: {png_size(data)} and {len(data)} bytes, want a 1200x630 PNG under 200 KB")
+    if not (site / "assets/obs-rust-logo.png").is_file():
+        errs.append("assets/obs-rust-logo.png is missing")
+    for retired in ("assets/obs-rust-badge.svg", "tools/obs-rust-badge.png"):
+        if (ROOT / retired).exists() or (site / retired).exists():
+            errs.append(f"{retired}: retired robot mascot asset must not be shipped")
     pages = sorted(site.rglob("*.html"))
     for page in pages:
         text = page.read_text()
+        for banned_brand in ("obs-rust-badge", "obs-rust-bot", "robot mascot"):
+            if banned_brand in text.lower():
+                errs.append(f"{page.relative_to(site)}: references retired robot mascot ({banned_brand!r})")
         for prop, want in (("og:image", f"https://obs-rust.com/{CARD}"), ("og:image:width", "1200"),
                            ("og:image:height", "630")):
             if f'<meta property="{prop}" content="{want}">' not in text:

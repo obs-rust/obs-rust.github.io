@@ -85,7 +85,7 @@ Five pages and the 404. Each page has one **object**, marked `data-object`, that
               what changed (with one more real capture), build with it
 /websocket/   The console, docked beside the reference.   /websocket/#demo replays a session
 /mcp/         The agent session panel.                    /mcp/index.md is its text twin
-/examples/    The first runnable snippet.                 /404.html: the badge and the nav links
+/examples/    The first runnable snippet.                 /404.html: the logo and the nav links
 /ai/          The search box, then router and feeds.      /ai/#q=<query> runs a search into #hits
 /security/    The disclosure status board, then pipeline, process, archives, published advisories.
               Aggregates only from security/archives.json; zips in security/archives/ (AES-256, the
@@ -130,7 +130,7 @@ page. **The tally light**: lit red only for live state, the WebSocket console co
 **Imagery** is real: captures of the running program from upstream `docs/images/`, copied or
 re-encoded at build, each with a receipt, and a 1200x630 social card made from the app
 screenshot. A mockup, render or infographic is not a picture here, whatever its label says.
-The badge is the only drawn mark. No stock art, no shipped file that no page references.
+The OBS Studio Rust logo (`assets/obs-rust-logo.png`, Rust gear over OBS swirl) is the only brand mark. No robot mascot, no stock art, no shipped file that no page references.
 **Motion has a job; CSS only, all of it in `site.css`; off under `prefers-reduced-motion`.**
 (a) Every link, button and `summary` eases colour, border and background over 120 to 180 ms,
 by one rule. (b) The conversion bar fills once, from zero to its figure, within 1.2 s. (c) The

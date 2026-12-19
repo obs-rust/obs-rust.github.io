@@ -42,9 +42,14 @@ def tokens_est(s: str) -> int:
     return max(1, round(len(s) / 4))
 
 
-def _record(cid: str, doc: Doc, kind: ChunkKind, crumb: list[str], url: str, source: str, body: str) -> Chunk:
+def _head(crumb: list[str]) -> str:
+    """The "[a › b]\n" line _record puts in front of a chunk's body."""
     head = " › ".join(c for c in crumb if c)
-    text = f"[{head}]\n{body.strip()}" if head else body.strip()
+    return f"[{head}]\n" if head else ""
+
+
+def _record(cid: str, doc: Doc, kind: ChunkKind, crumb: list[str], url: str, source: str, body: str) -> Chunk:
+    text = _head(crumb) + body.strip()
     return Chunk(id=cid, doc=doc.slug, group=doc.group, tier=doc.tier, kind=kind, breadcrumb=crumb, url=url,
                  source=source, text=text, chars=len(text), tokens_est=tokens_est(text),
                  sha256=hashlib.sha256(text.encode()).hexdigest())
@@ -142,15 +147,17 @@ def _blocks(body: str) -> list[str]:
     return blocks
 
 
-def _split_long(block: str) -> list[str]:
-    if len(block) <= HARD_MAX or block.lstrip().startswith(("```", "~~~", "|")):
+def _split_long(block: str, hard: int = HARD_MAX) -> list[str]:
+    """Split a block over `hard` chars: list items, else sentences, then a plain cut."""
+    target = min(TARGET_MAX, hard)
+    if len(block) <= hard or block.lstrip().startswith(("```", "~~~", "|")):
         return [block]
     parts = re.split(r"(?m)^(?=\s*[-*] |\s*\d+\. )", block) if re.search(r"(?m)^\s*[-*] ", block) else \
         re.split(r"(?<=[.!?])\s+", block)
     out: list[str] = []
     cur = ""
     for p in parts:
-        if cur and len(cur) + len(p) > TARGET_MAX:
+        if cur and len(cur) + len(p) > target:
             out.append(cur)
             cur = ""
         cur += p if not cur else ("" if p.startswith(("\n", " ")) else " ") + p
@@ -158,10 +165,10 @@ def _split_long(block: str) -> list[str]:
         out.append(cur)
     final: list[str] = []
     for o in out:  # a list item or line can still be too long: fall back to sentences, then lines
-        if len(o) > HARD_MAX and o is not block:
-            final += _split_long(o)
-        elif len(o) > HARD_MAX:
-            final += [o[i:i + TARGET_MAX] for i in range(0, len(o), TARGET_MAX)]
+        if len(o) > hard and o is not block:
+            final += _split_long(o, hard)
+        elif len(o) > hard:
+            final += [o[i:i + target] for i in range(0, len(o), target)]
         else:
             final.append(o)
     return final
@@ -186,16 +193,21 @@ def prose_chunks(doc: Doc, title: str, site: str = "https://obs-rust.com") -> li
     out: list[Chunk] = []
     seen: dict[str, int] = {}
     for path, body, anc in merged:
+        crumb = [title] + [p for p in path if p and p != title]
+        # HARD_MAX bounds the whole chunk text, and _record puts "[breadcrumb]\n"
+        # in front of the body: a deep section's long breadcrumb took a body
+        # under HARD_MAX past it (docs-ci-tooling, 2453 chars).
+        hard = HARD_MAX - len(_head(crumb))
         pieces: list[str] = []
         cur = ""
         for b in _blocks(body):
-            for piece in _split_long(b):
-                if cur and len(cur) + len(piece) > TARGET_MAX:
+            for piece in _split_long(b, hard):
+                if cur and len(cur) + 2 + len(piece) > min(TARGET_MAX, hard):
                     pieces.append(cur)
                     cur = ""
                 cur += ("\n\n" if cur else "") + piece
         if cur.strip():
-            if pieces and len(cur) < MIN_CHARS and len(pieces[-1]) + len(cur) <= HARD_MAX:
+            if pieces and len(cur) < MIN_CHARS and len(pieces[-1]) + 2 + len(cur) <= hard:
                 pieces[-1] += "\n\n" + cur
             else:
                 pieces.append(cur)
@@ -206,8 +218,7 @@ def prose_chunks(doc: Doc, title: str, site: str = "https://obs-rust.com") -> li
             seen[cid] = n + 1
             if n:
                 cid += f"-{n + 1}"
-            out.append(_record(cid, doc, "prose", [title] + [p for p in path if p and p != title],
-                               anchored_url(doc, anc, site), doc.source, piece))
+            out.append(_record(cid, doc, "prose", crumb, anchored_url(doc, anc, site), doc.source, piece))
     return out
 
 

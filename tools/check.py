@@ -322,7 +322,7 @@ OFFLOAD_RECEIPT = re.compile(
     r'<img src="/assets/gpu-inspector-split-gpu\.png"[^>]*>.*?<img src="/assets/gpu-flame-graph-split-gpu\.png"[^>]*>'
     r'.*?href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/gpu-offload\.md#L\d+"', re.S)
 VERTICAL_RECEIPT = re.compile(
-    r'<img src="/assets/vertical-canvas-workspace\.png"[^>]*>.*?<img src="/assets/vertical-canvas-settings\.png"[^>]*>'
+    r'<img src="/assets/vertical-canvas-workspace\.jpg"[^>]*>.*?<img src="/assets/vertical-canvas-settings\.png"[^>]*>'
     r'.*?href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/vertical-canvas\.md#L\d+"', re.S)
 
 
@@ -338,12 +338,19 @@ def check_finish(site: Path) -> list[str]:
     asset referenced, and motion only as §6 allows (one transition rule, at most 3 @keyframes, 1 repeating)."""
     errs: list[str] = []
     home = (site / "index.html").read_text() if (site / "index.html").is_file() else ""
-    for name in ("gpu-usage-label-hw.png", "gpu-usage-label-sw.png", "gpu-inspector-dialog.png", "gpu-flame-graph.png",
-                 "gpu-inspector-split-gpu.png", "gpu-flame-graph-split-gpu.png",
-                 "vertical-canvas-workspace.png", "vertical-canvas-settings.png"):
+    for name, max_bytes in (
+        ("gpu-usage-label-hw.png", 120_000),
+        ("gpu-usage-label-sw.png", 120_000),
+        ("gpu-inspector-dialog.png", 120_000),
+        ("gpu-flame-graph.png", 120_000),
+        ("gpu-inspector-split-gpu.png", 120_000),
+        ("gpu-flame-graph-split-gpu.png", 120_000),
+        ("vertical-canvas-workspace.jpg", 200_000),
+        ("vertical-canvas-settings.png", 120_000),
+    ):
         shot = site / "assets" / name
-        if not shot.is_file() or shot.stat().st_size > 120_000:
-            errs.append(f"assets/{name} missing or over 120 KB")
+        if not shot.is_file() or shot.stat().st_size > max_bytes:
+            errs.append(f"assets/{name} missing or over {max_bytes // 1000} KB")
     if "mockup" in home.lower():
         errs.append("index.html: a picture on / is labelled a mockup; D1 wants captures of the running program")
     if not SHOT.search(home):

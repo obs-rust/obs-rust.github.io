@@ -301,7 +301,7 @@ def ledger_chunks(doc: Doc, items: list[LedgerItem]) -> list[Chunk]:
 LLMS_SECTIONS: list[tuple[str, Callable[[Doc], bool]]] = [
     ("Start here", lambda d: d.path in {"site/download.md", "site/control.md", "README.md", "AGENTS.md",
                                         "obs-websocket/docs/generated/protocol.md"}),
-    ("Install and use", lambda d: d.path in {"docs/features.md", "docs/gpu-status.md", "docs/gpu-offload.md", "SECURITY.md"}),
+    ("Install and use", lambda d: d.path in {"docs/features.md", "docs/vertical-canvas.md", "docs/gpu-status.md", "docs/gpu-offload.md", "SECURITY.md"}),
     ("Control OBS", lambda d: d.group in {"websocket", "mcp"} or d.path in {"site/examples.md", "docs/rust-port/mcp.md",
                                                                              "docs/rust-port/control-api.md"}),
     ("Extend OBS", lambda d: d.group == "libobs-api" and d.path.rsplit("/", 1)[-1] in {

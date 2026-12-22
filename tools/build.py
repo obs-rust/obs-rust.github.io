@@ -50,6 +50,7 @@ from models import (ReplayFile, ReplayInline, ReplayPage, ReplayRow, WsEventMess
 from models import (  # noqa: E402
     GpuInspectorShowcase,
     GpuOffloadShowcase,
+    VerticalCanvasShowcase,
     Channel,
     Limit,
     Checksums,
@@ -218,6 +219,8 @@ GPU_INSPECTOR_FEATURE = "Multi-GPU Inspector & Live GPU Flame Graph"
 GPU_OFFLOAD_DOC = "docs/gpu-offload.md"
 GPU_OFFLOAD_SHOTS = ("docs/images/gpu-inspector-split-gpu.png", "docs/images/gpu-flame-graph-split-gpu.png")
 GPU_OFFLOAD_FEATURE = "GPU-split video capture & async PCIe offload"
+VERTICAL_DOC = "docs/vertical-canvas.md"
+VERTICAL_SHOTS = ("docs/images/vertical-canvas-workspace.png", "docs/images/vertical-canvas-settings.png")
 CARD_PATH, CARD_W, CARD_H, CARD_MAX_BYTES = "/assets/social-card.png", 1200, 630, 200_000
 
 
@@ -342,6 +345,45 @@ def gpu_offload_showcase(obs: Path, out: Path, feats: list[Feature], obs_sha: st
         offload_ring_bench=esc(ring_m[1]),
         offload_drop_bench=esc(drop_m[1]),
         offload_href=f"https://github.com/{REPO}/blob/{obs_sha}/{GPU_OFFLOAD_DOC}#L{first_line}",
+    )
+
+
+def vertical_canvas_showcase(obs: Path, out: Path, obs_sha: str) -> VerticalCanvasShowcase:
+    """Real captures of the built-in Customizable Vertical Canvas workspace and settings dialog from docs/vertical-canvas.md."""
+    from PIL import Image
+
+    doc_path = obs / VERTICAL_DOC
+    if not doc_path.is_file():
+        raise SystemExit(f"vertical-canvas: {VERTICAL_DOC} missing from the obs-studio checkout")
+    doc = doc_path.read_text()
+    shots: list[tuple[str, int, int, str]] = []
+    for rel in VERTICAL_SHOTS:
+        src = obs / rel
+        if not src.is_file():
+            raise SystemExit(f"vertical-canvas: {rel} missing from the obs-studio checkout (sparse path?)")
+        m = re.search(r"^!\[([^\]]+)\]\(" + re.escape(rel.removeprefix("docs/")) + r"\)$", doc, re.M)
+        if m is None:
+            raise SystemExit(f"vertical-canvas: {VERTICAL_DOC} no longer shows {rel}")
+        dest = out / "assets" / Path(rel).name
+        shutil.copyfile(src, dest)
+        with Image.open(src) as im:
+            w, h = im.size
+        shots.append((f"/assets/{dest.name}", w, h, esc(m[1])))
+    heading = re.search(r"^# Built-in Customizable Vertical Canvas\b.*$", doc, re.M)
+    if heading is None:
+        raise SystemExit(f"vertical-canvas: {VERTICAL_DOC} missing top-level heading")
+    first_line = doc.count("\n", 0, heading.start()) + 1
+    (s1, w1, h1, a1), (s2, w2, h2, a2) = shots
+    return VerticalCanvasShowcase(
+        vertical_ws_src=s1,
+        vertical_ws_w=w1,
+        vertical_ws_h=h1,
+        vertical_ws_alt=a1,
+        vertical_settings_src=s2,
+        vertical_settings_w=w2,
+        vertical_settings_h=h2,
+        vertical_settings_alt=a2,
+        vertical_href=f"https://github.com/{REPO}/blob/{obs_sha}/{VERTICAL_DOC}#L{first_line}",
     )
 
 
@@ -1262,6 +1304,7 @@ def main() -> None:
     gpu_img = ledger_picture(obs, out, ledger.features, obs_sha)
     gpu_insp = gpu_inspector_showcase(obs, out, ledger.features, obs_sha)
     gpu_offload = gpu_offload_showcase(obs, out, ledger.features, obs_sha)
+    vertical_canvas = vertical_canvas_showcase(obs, out, obs_sha)
     social_card(obs, out, stats)
 
     # corpus
@@ -1412,7 +1455,7 @@ def main() -> None:
         EndorsementsFile.model_validate_json((ROOT / "endorsements" / "endorsements.json").read_bytes()),
         ROOT, out, len(surface.tools))
     ctx = PageContext(
-        stats=stats, security=security, endorsement=endorsement, nightly=nightly_page(chans), mcp=mstats, hero=hero_img, gpu=gpu_img, gpu_inspector=gpu_insp, gpu_offload=gpu_offload,
+        stats=stats, security=security, endorsement=endorsement, nightly=nightly_page(chans), mcp=mstats, hero=hero_img, gpu=gpu_img, gpu_inspector=gpu_insp, gpu_offload=gpu_offload, vertical_canvas=vertical_canvas,
         release_tag=esc(rel.tag_name) if rel else "—",
         release_name=esc(rel.name or rel.tag_name) if rel else "releases",
         release_url=esc(rel.html_url) if rel else f"https://github.com/{REPO}/releases",

@@ -48,6 +48,8 @@ jobs:
             /docs/images/gpu-flame-graph.png
             /docs/images/gpu-inspector-split-gpu.png
             /docs/images/gpu-flame-graph-split-gpu.png
+            /docs/images/vertical-canvas-workspace.png
+            /docs/images/vertical-canvas-settings.png
             !/docs/rust-port/native-graph/
       - uses: astral-sh/setup-uv@v6
       - name: Build site

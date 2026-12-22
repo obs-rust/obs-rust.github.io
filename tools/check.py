@@ -321,6 +321,9 @@ INSPECTOR_SHOT = re.compile(
 OFFLOAD_RECEIPT = re.compile(
     r'<img src="/assets/gpu-inspector-split-gpu\.png"[^>]*>.*?<img src="/assets/gpu-flame-graph-split-gpu\.png"[^>]*>'
     r'.*?href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/gpu-offload\.md#L\d+"', re.S)
+VERTICAL_RECEIPT = re.compile(
+    r'<img src="/assets/vertical-canvas-workspace\.png"[^>]*>.*?<img src="/assets/vertical-canvas-settings\.png"[^>]*>'
+    r'.*?href="https://github\.com/obs-rust/obs-studio/blob/[0-9a-f]{40}/docs/vertical-canvas\.md#L\d+"', re.S)
 
 
 def png_size(data: bytes) -> tuple[int, int]:
@@ -336,7 +339,8 @@ def check_finish(site: Path) -> list[str]:
     errs: list[str] = []
     home = (site / "index.html").read_text() if (site / "index.html").is_file() else ""
     for name in ("gpu-usage-label-hw.png", "gpu-usage-label-sw.png", "gpu-inspector-dialog.png", "gpu-flame-graph.png",
-                 "gpu-inspector-split-gpu.png", "gpu-flame-graph-split-gpu.png"):
+                 "gpu-inspector-split-gpu.png", "gpu-flame-graph-split-gpu.png",
+                 "vertical-canvas-workspace.png", "vertical-canvas-settings.png"):
         shot = site / "assets" / name
         if not shot.is_file() or shot.stat().st_size > 120_000:
             errs.append(f"assets/{name} missing or over 120 KB")
@@ -348,6 +352,8 @@ def check_finish(site: Path) -> list[str]:
         errs.append("index.html: the Multi-GPU Inspector / Flame Graph captures lack their receipt pinned to a commit and line")
     if not OFFLOAD_RECEIPT.search(home):
         errs.append("index.html: the GPU-split offload card lacks its receipt pinned to a commit and line in docs/gpu-offload.md")
+    if not VERTICAL_RECEIPT.search(home):
+        errs.append("index.html: the Vertical Canvas section lacks its receipt pinned to a commit and line in docs/vertical-canvas.md")
     card = site / CARD
     data = card.read_bytes() if card.is_file() else b""
     if png_size(data) != (1200, 630) or len(data) > 200_000:

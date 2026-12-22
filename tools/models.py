@@ -923,6 +923,21 @@ class GpuOffloadShowcase:
 
 
 @dataclass(frozen=True, slots=True)
+class VerticalCanvasShowcase:
+    """Real Linux captures of the built-in Customizable Vertical Canvas workspace and settings dialog."""
+
+    vertical_ws_src: str
+    vertical_ws_w: int
+    vertical_ws_h: int
+    vertical_ws_alt: str
+    vertical_settings_src: str
+    vertical_settings_w: int
+    vertical_settings_h: int
+    vertical_settings_alt: str
+    vertical_href: str
+
+
+@dataclass(frozen=True, slots=True)
 class SocialCard:
     """The generated og:image: a PNG of exactly width x height, at most max_bytes."""
 
@@ -992,6 +1007,7 @@ class PageContext:
     gpu: LedgerPicture
     gpu_inspector: GpuInspectorShowcase
     gpu_offload: GpuOffloadShowcase
+    vertical_canvas: VerticalCanvasShowcase
     release_tag: str
     release_name: str
     release_url: str

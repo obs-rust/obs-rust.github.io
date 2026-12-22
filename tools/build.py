@@ -220,7 +220,7 @@ GPU_OFFLOAD_DOC = "docs/gpu-offload.md"
 GPU_OFFLOAD_SHOTS = ("docs/images/gpu-inspector-split-gpu.png", "docs/images/gpu-flame-graph-split-gpu.png")
 GPU_OFFLOAD_FEATURE = "GPU-split video capture & async PCIe offload"
 VERTICAL_DOC = "docs/vertical-canvas.md"
-VERTICAL_SHOTS = ("docs/images/vertical-canvas-workspace.png", "docs/images/vertical-canvas-settings.png")
+VERTICAL_SHOTS = ("docs/images/vertical-canvas-workspace.jpg", "docs/images/vertical-canvas-settings.png")
 CARD_PATH, CARD_W, CARD_H, CARD_MAX_BYTES = "/assets/social-card.png", 1200, 630, 200_000
 
 

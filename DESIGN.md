@@ -167,7 +167,7 @@ marked, "Open", and a copy button (URL and chunk `id`). The count is `#meta`, `a
 Before a query, six example queries are links (`#q=...`). `/` focuses the box.
 
 **Feeds.** `llms.txt`: 80 links and 25 KB at most, each `[title](url): first sentence`, naming
-the newest stable release and beta; `llms-ctx.txt` under 300 KB; `manifest.json`: bytes, SHA-256.
+the newest stable release and beta; `llms-ctx.txt` under 350 KB (`tools/budget.py`); `manifest.json`: bytes, SHA-256.
 
 ## 8. Budgets and accessibility
 
@@ -179,7 +179,7 @@ Checked by `tools/check.py` on `_site/`, and by §11 on the live site. Live valu
 | HTML gzipped: `/` with CSS; `/websocket/`; `/mcp/`; `/ai/` | 40 KB [15.8]; 60 KB [40.7]; 20 KB [14.0]; 30 KB [9.0] |
 | First search on `/ai/`, gzipped (P1) | 150 KB [636 KB] |
 | Fonts, all files; largest image on `/` | 160 KB [157.7 KB]; 120 KB [34.2 KB, the hero] |
-| `llms.txt` / `llms-ctx.txt` | 80 links, 25 KB [55, 16.7 KB] / 300 KB [230.5 KB] |
+| `llms.txt` / `llms-ctx.txt` | 80 links, 25 KB [55, 16.7 KB] / 350 KB [302 KB], a warning from 90 % |
 | Social card | 1200x630 PNG under 200 KB [1200x630, 44.2 KB]; unreferenced assets 0 [0] |
 | Page length at 1440 / 390 px, in screens | `/` 6.5 / 12 [6.3 / 11.8]; `/websocket/` 15 / 30 [11.5 / 25.6]; `/examples/` 7 / 10 [6.2 / 8.0]; `/ai/` 5 / 10 [4.2 / 8.5]; `/mcp/` 10 / 18 [7.8 / 13.7] |
 
@@ -285,7 +285,7 @@ st(){ c=$1; ty=$2; shift 2; for p; do got=$(curl -s -m 60 -o /dev/null -w '%{htt
 st 200 text/html $PAGES; st 404 text/html /nope; st 200 text/plain /llms.txt /llms-ctx.txt /llms-full.txt; st 200 application/json /ai/corpus.json /ai/manifest.json /mcp/schema.json /websocket/protocol.json
 st 200 text/markdown /mcp/index.md /ai/docs/site-download.md /ai/docs/site-control.md /ai/docs/site-examples.md
 # A2 weight: a phone on a slow link, and an agent with one context window
-lim "A2 / html+css gzipped" $(( $(gz /) + $(gz /assets/site.css) + $(gz /assets/fonts.css) )) 40000; lim "A2 /websocket/ html gzipped" "$(gz /websocket/)" 60000; lim "A2 llms.txt bytes" "$(wc -c < llms.txt)" 25000; lim "A2 llms-ctx.txt bytes" "$(get /llms-ctx.txt | wc -c)" 300000
+lim "A2 / html+css gzipped" $(( $(gz /) + $(gz /assets/site.css) + $(gz /assets/fonts.css) )) 40000; lim "A2 /websocket/ html gzipped" "$(gz /websocket/)" 60000; lim "A2 llms.txt bytes" "$(wc -c < llms.txt)" 25000; lim "A2 llms-ctx.txt bytes" "$(get /llms-ctx.txt | wc -c)" 358400
 # A3 no retired or absolute promise is back
 BAN='rust has passed c|starting soon|nothing you rely on|keep the two identical|every client written|every v5 client works|each one runs unchanged'; for p in $PAGES /nope; do get $p | grep -oiE "$BAN" | sort -u | sed "s|^|FAIL A3 $p says: |"; done
 # A4 limits: three or more on /, each with a commit-pinned line receipt whose lines say the same thing

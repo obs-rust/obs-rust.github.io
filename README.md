@@ -28,6 +28,7 @@ the boundaries, frozen dataclasses inside) and are type checked in strict mode:
 
 ```sh
 uv run tools/check.py _site
+uv run tools/test_ledger.py
 uv run --no-project --python 3.12 \
   --with 'pyrighter @ https://github.com/forge-ci/pyrighter/releases/download/v0.3.0/pyrighter-0.3.0-py3-none-any.whl' \
   --with 'pydantic>=2.7' --with 'jsonschema>=4.22' --with types-jsonschema --with 'pillow>=11' \

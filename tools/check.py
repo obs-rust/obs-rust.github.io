@@ -20,6 +20,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from budget import CTX_LIMIT_KB  # noqa: E402
 from models import (CorpusFile, DisclosureArchives, DownloadsInline, EndorsementsFile, Manifest, McpSchemaFile,  # noqa: E402
                     PublishedFile, ReplayInline, WsProtocol)
 
@@ -29,7 +30,7 @@ EXPECTED = ["index.html", "404.html", "nightly/index.html", "websocket/index.htm
             "websocket/protocol.json", "mcp/schema.json", "mcp/server.json", "mcp/index.md",
             "sitemap.xml", "robots.txt", "CNAME", "security/index.html", "security/advisories.json",
             "install.sh", "install.ps1"]
-BUDGET_KB = {"llms-ctx.txt": 300, "assets/fonts": 160, "index.html": 120}
+BUDGET_KB = {"llms-ctx.txt": CTX_LIMIT_KB, "assets/fonts": 160, "index.html": 120}
 # Words in the home copy that contain digits but are names, not figures.
 DIGIT_OK = {"v5", "10m", "10-minute", "c++", "404", "sha256sums"}
 

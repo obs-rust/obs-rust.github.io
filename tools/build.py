@@ -40,6 +40,7 @@ from typing import Literal
 from pydantic import JsonValue
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import budget  # noqa: E402
 import corpus as corpusmod  # noqa: E402
 import endorsements as endorsementsmod  # noqa: E402
 import mcp as mcpmod
@@ -1382,7 +1383,7 @@ def main() -> None:
         full.append(d.text.strip())
     (out / "llms-full.txt").write_text("\n".join(full) + "\n")
 
-    # llms-ctx.txt: the core bundle that fits a context window (DESIGN.md §7, budget 300 KB)
+    # llms-ctx.txt: the core bundle that fits a context window (DESIGN.md §7, limit in budget.py)
     core = ["site/download.md", "site/control.md", "site/examples.md", "README.md", "AGENTS.md", "docs/rust-port/mcp.md", "docs/rust-port/control-api.md",
             "mcp/reference.md", "docs/rust-port/coordination.md", "docs/rust-port/testing-policy.md",
             "obs-websocket/reference.md"]
@@ -1404,8 +1405,11 @@ def main() -> None:
         ctx_txt += [f"\n\n<!-- ===== {d.path} | {d.source} ===== -->\n", d.text.strip()]
     (out / "llms-ctx.txt").write_text("\n".join(ctx_txt) + "\n")
     ctx_kb = (out / "llms-ctx.txt").stat().st_size / 1024
-    if ctx_kb > 300:
-        raise SystemExit(f"llms-ctx.txt is {ctx_kb:.0f} KB, over the 300 KB budget")
+    if ctx_kb > budget.CTX_LIMIT_KB:
+        raise SystemExit(f"llms-ctx.txt is {ctx_kb:.0f} KB, over the {budget.CTX_LIMIT_KB} KB budget")
+    if warning := budget.ctx_warning(ctx_kb):
+        # an annotation on the run's page in Actions, a plain line elsewhere
+        print(("::warning::" if os.getenv("GITHUB_ACTIONS") else "warn: ") + warning)
 
     def feed(name: str, path: str) -> Feed:
         return Feed(name=name, path=path, size=(out / path.lstrip("/")).stat().st_size)

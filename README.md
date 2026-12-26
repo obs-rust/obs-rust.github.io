@@ -28,6 +28,7 @@ the boundaries, frozen dataclasses inside) and are type checked in strict mode:
 
 ```sh
 uv run tools/check.py _site
+uv run tools/test_ledger.py
 uv run --no-project --python 3.12 --with basedpyright==1.40.2 --with 'pydantic>=2.7' \
   --with 'jsonschema>=4.22' --with types-jsonschema basedpyright --level error
 uv run tools/site_diff.py OLD_SITE _site   # byte diff, ignoring build timestamps

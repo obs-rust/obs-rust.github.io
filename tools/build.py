@@ -42,6 +42,7 @@ from pydantic import JsonValue
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import corpus as corpusmod  # noqa: E402
 import endorsements as endorsementsmod  # noqa: E402
+import ledger as ledgermod  # noqa: E402
 import mcp as mcpmod
 import security as securitymod  # noqa: E402
 import sitedocs  # noqa: E402
@@ -1300,7 +1301,8 @@ def main() -> None:
 
     stats, rel, rels_all = repo_stats(a.offline)
     chans = channels(rels_all, a.offline)
-    ledger = parse_ledger((obs / "docs/features.md").read_text())
+    ledger_text = ledgermod.whole(obs, a.offline)
+    ledger = parse_ledger(ledger_text)
     gpu_img = ledger_picture(obs, out, ledger.features, obs_sha)
     gpu_insp = gpu_inspector_showcase(obs, out, ledger.features, obs_sha)
     gpu_offload = gpu_offload_showcase(obs, out, ledger.features, obs_sha)
@@ -1317,7 +1319,7 @@ def main() -> None:
 
     docs: list[Doc] = []
     for group, rel_path, p in corpus_sources(obs):
-        text = p.read_text(errors="replace")
+        text = ledger_text if rel_path == ledgermod.LIST else p.read_text(errors="replace")
         if p.suffix == ".rst":
             text = rst_to_md(text)
         docs.append(make_doc(group, rel_path, text, f"https://github.com/{REPO}/blob/master/{rel_path}"))

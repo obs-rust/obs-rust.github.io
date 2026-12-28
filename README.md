@@ -28,8 +28,10 @@ the boundaries, frozen dataclasses inside) and are type checked in strict mode:
 
 ```sh
 uv run tools/check.py _site
-uv run --no-project --python 3.12 --with basedpyright==1.40.2 --with 'pydantic>=2.7' \
-  --with 'jsonschema>=4.22' --with types-jsonschema basedpyright --level error
+uv run --no-project --python 3.12 \
+  --with 'pyrighter @ https://github.com/forge-ci/pyrighter/releases/download/v0.3.0/pyrighter-0.3.0-py3-none-any.whl' \
+  --with 'pydantic>=2.7' --with 'jsonschema>=4.22' --with types-jsonschema --with 'pillow>=11' \
+  pyrighter --level error
 uv run tools/site_diff.py OLD_SITE _site   # byte diff, ignoring build timestamps
 ```
 

@@ -69,7 +69,7 @@ Seen as a designer, in the six §11 pictures, in tall frames of `/` and in compu
 Constraints from the maintainer; a change that breaks one is not done:
 
 - **Python runs only through `uv run`**, strictly typed: pydantic models or frozen dataclasses
-  for all data, no duck-typed dicts, `basedpyright` strict clean (the `pages.yml` step). A new
+  for all data, no duck-typed dicts, `pyrighter` strict clean (the `pages.yml` step). A new
   input, such as the replay transcript, gets a model in `tools/models.py`.
 - One generator (`tools/build.py`, `corpus.py`, `mcp.py`, `sitedocs.py`), one gate
   (`tools/check.py`), the existing `pages.yml`. No new workflow file. Each item lands with
